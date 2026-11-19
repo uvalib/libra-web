@@ -132,10 +132,14 @@ export const useAdminStore = defineStore('admin', {
             url += `&source=${this.sourceFilter}`
          }
          if ( this.publishedFilterSet ) {
-            url += `&published=${this.publishedFilter.from} to ${this.publishedFilter.to}`
+            const from = dayjs(this.publishedFilter.from).format("YYYY-MM-DD")
+            const to = dayjs(this.publishedFilter.to).format("YYYY-MM-DD")
+            url += `&published=${from} to ${to}`
          }
          if ( this.createdFilterSet ) {
-            url += `&created=${this.createdFilter.from} to ${this.createdFilter.to}`
+            const from = dayjs(this.createdFilter.from).format("YYYY-MM-DD")
+            const to = dayjs(this.createdFilter.to).format("YYYY-MM-DD")
+            url += `&created=${from} to ${to}`
          }
          url += `&export=${this.total}`
          axios.get(url).then(response => {
