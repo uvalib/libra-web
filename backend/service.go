@@ -224,7 +224,7 @@ func initializeService(version string, cfg *configData) *serviceContext {
 		ServiceEndpoint: cfg.easyStoreProxy,
 		Log:             log.Default(),
 	}
-	es, err := uvaeasystore.NewEasyStoreProxy(config)
+	es, err := uvaeasystore.NewEasyStoreProxy(&config)
 	if err != nil {
 		log.Fatalf("create easystore failed: %s", err.Error())
 	}
