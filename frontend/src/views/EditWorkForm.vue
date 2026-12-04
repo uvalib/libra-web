@@ -54,7 +54,7 @@
                <LabeledInput label="Notes" name="work.notes" v-model="etdRepo.work.notes" type="textarea" @change="formChanged"/>
                <LabeledInput v-if="user.isAdmin" label="Admin Notes" name="work.adminNotes" v-model="etdRepo.work.adminNotes" type="textarea" @change="formChanged"/>
                <div class="field" >
-                  <LabeledInput label="Rights" name="licenseID" :required="true" v-model="etdRepo.licenseID" type="select" :options="system.licenses" @change="formChanged"/>
+                  <LabeledInput label="Rights" name="licenseID" :required="true" v-model="etdRepo.licenseID" type="select" :options="licenses" @change="formChanged"/>
                   <Message v-if="errors.licenseID" severity="error" size="small" variant="simple">{{ errors.licenseID }}</Message>
                   <div class="note">
                      Libra lets you choose an open license when you post your work, and will prominently display the
@@ -179,6 +179,11 @@ onBeforeMount( async () => {
 
 const previewDisabled = computed( () => {
    return ( isDirty.value || metadataComplete.value ==false || etdRepo.hasFiles==false || etdRepo.visibility == "")
+})
+
+const licenses = computed( () => {
+   if ( user.isAdmin ) return system.licenses
+   return system.licenses.filter( l => l.url != "https://creativecommons.org/licenses/by/2.0/")
 })
 
 const validate = (() => {
