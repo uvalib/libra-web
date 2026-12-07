@@ -1,6 +1,6 @@
 <template>
    <h1>Unauthorized Request</h1>
-   <div class="notfound">
+   <div class="text-center text-xl min-h-100 pt-5">
       <p>Sorry, you are not authorized to access this page.</p>
    </div>
 </template>
@@ -9,8 +9,4 @@
 </script>
 
 <style scoped lang="scss">
-.notfound {
-   padding: 10px;
-   min-height: 600px;
-}
 </style>

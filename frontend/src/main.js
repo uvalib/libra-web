@@ -4,6 +4,7 @@ import formatDatePlugin from './plugins/formatdate'
 import formatDateTimePlugin from './plugins/formatdatetime'
 import App from './App.vue'
 import router from './router'
+import './assets/main.css'
 
 const app = createApp(App)
 
@@ -45,5 +46,11 @@ app.directive('keyfilter', KeyFilter)
 app.use(createPinia().use( ({ store }) => {
    store.router = markRaw(router)
 }))
+
+// NuxtUI defaulted to LIGHT mode
+import ui from '@nuxt/ui/vue-plugin'
+import { useColorMode } from '@vueuse/core'
+useColorMode().value = 'light'
+app.use(ui)
 
 app.mount('#app')

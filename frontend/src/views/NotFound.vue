@@ -1,8 +1,8 @@
 <template>
    <h1>Not Found</h1>
-   <div class="notfound">
+   <div class="text-center text-xl min-h-100 pt-5 column gap-5 items-center">
       <div>Sorry, the URL you requested could not be found!</div>
-      <Button label="Return to Home Page"  @click="homeClicked()" />
+      <UButton label="Return to Home Page"  @click="homeClicked()" />
    </div>
 </template>
 
@@ -16,14 +16,4 @@ function homeClicked() {
 </script>
 
 <style scoped lang="scss">
-.notfound {
-   min-height: 600px;
-   font-size: 1.25em;
-   margin: 0;
-   padding: 5px 0 15px 0;
-   div {
-      margin-bottom: 30px;
-   }
-
-}
 </style>

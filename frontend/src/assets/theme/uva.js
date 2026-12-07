@@ -2,7 +2,6 @@ import { definePreset } from '@primeuix/themes'
 import Aura from '@primeuix/themes/aura'
 import ripple from '@primeuix/themes/aura/ripple'
 import tooltip from '@primeuix/themes/aura/tooltip'
-import './styles.scss'
 import './styleoverrides.scss'
 import colors from './colors.module.scss'
 

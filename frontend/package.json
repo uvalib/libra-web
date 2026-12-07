@@ -7,6 +7,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@nuxt/ui": "^4.13.1",
     "@primeuix/themes": "^2.0.3",
     "@vueuse/core": "^15.1.0",
     "@vueuse/integrations": "^15.1.0",
@@ -16,6 +17,7 @@
     "pinia": "^4.1.0",
     "primeicons": "^7.0.0",
     "primevue": "^4.5.5",
+    "tailwindcss": "^4.3.5",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1",
     "vue3-cookies": "^1.0.6"
@@ -27,6 +29,7 @@
   },
   "allowScripts": {
     "fsevents@2.3.3": true,
-    "@parcel/watcher@2.6.0": true
+    "@parcel/watcher@2.6.0": true,
+    "vue-demi@0.14.10": true
   }
 }
