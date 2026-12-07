@@ -52,6 +52,7 @@
    --color-brand-yellow: #ECC602;
    --color-brand-yellow-A: #B99C02;
 
+   --color-brand-grey-300: #fafafa;
    --color-brand-grey-200: #F1F1F1;
    --color-brand-grey-100: #DADADA;
    --color-brand-grey-50: #ADADAD;
@@ -96,6 +97,9 @@
    these are custom class names that define common groups of tailwind classes 
    allows reuse of classnames that will all respond global theme changes in spacing, color, etc
 */
+.row-wrap {
+   @apply flex flex-row flex-wrap justify-start items-center;
+}
 .row-right {
     @apply flex flex-row flex-nowrap justify-end items-center;
 }
@@ -110,7 +114,7 @@
 }
 
 #app {
-   background: white;
+   background: var(--color-brand-grey-300);
    margin: 0;
    padding: 0;
    font-family: var(--font-sans), arial, sans-serif;

@@ -1,40 +1,39 @@
 <template>
-   <div class="registration">
+   <div class="w-[95%] lg:w-[75%] mx-auto">
       <h1>Deposit Registration</h1>
-      <div class="form">
-         <div class="row">
-            <label id="program-sel">Program:</label>
-            <Select v-model="program" :options="system.optPrograms" ariaLabelledby="program-sel" placeholder="Select a program" />
+      <div class="p-10 bg-white border border-brand-grey-100 rounded-md column gap-6">
+         <div class="row-left gap-2 items-center">
+            <label id="program-sel" class="font-bold w-22 text-right">Program:</label>
+            <USelect v-model="program" class="grow" :items="system.optPrograms" ariaLabelledby="program-sel" placeholder="Select a program" />
          </div>
-         <div class="row">
-            <label id="degree-sel">Degree:</label>
-            <Select v-model="degree" :options="system.optDegrees" ariaLabelledby="degree-sel" placeholder="Select a degree" />
+         <div class="row-left gap-2 items-center">
+            <label id="degree-sel" class="font-bold w-22 text-right">Degree:</label>
+            <USelect v-model="degree" class="grow" :items="system.optDegrees" ariaLabelledby="degree-sel" placeholder="Select a degree" />
          </div>
-         <FieldSet legend="Registrants">
-            <div class="lookup">
+         <UCard title="Registrants">
+            <div class="column gap-2">
                <div class="note" id="add-help">
                   Add one or more computing IDs to register. IDs can be separated by spaces, commas or newlines. Click 'Validate'
                   to validate the IDs and add them to the registration list.
                </div>
-               <div class="user-lookup">
-                  <TextArea v-model="computeID" id="user-input" rows="3" @update:modelValue="idChanged" fluid placeholder="Computing IDs"
-                     aria-label="Computing IDs" aria-describedby="add-help"
-                  />
-                  <Button label="Validate" severity="secondary" @click="lookup" :loading="working" />
-               </div>
-               <Message severity="error" v-for="err in userErrors" class="err">{{ err }}</Message>
-               <div class="users">
-                  <div v-for="u in users" class="registrant">
-                     <span @click="removeUser(u.computeID)">{{ u.computeID }} - {{ u.lastName }}, {{ u.firstName }}</span>
-                     <Button icon="pi pi-times" severity="danger" rounded small :aria-label="`remove ${u.computeID}`" @click="removeUser(u.computeID)"/>
+               <UTextarea v-model="computeID" id="user-input" rows="3" @update:modelValue="idChanged" class="w-full" placeholder="Computing IDs"
+                  aria-label="Computing IDs" aria-describedby="add-help"
+               />
+               <UButton label="Validate" class="w-fit ml-auto" color="secondary" @click="lookup" :loading="working" />
+      
+               <div class="text-brand-red-B italic w-full border border-brand-red p-2 bg-brand-red-100 rounded-sm" v-for="err in userErrors">{{ err }}</div>
+               <div class="row-wrap gap-4">
+                  <div v-for="u in users" class="bg-brand-grey-300 row-left items-center gap-2 border border-brand-grey-100 rounded-full pl-2 pr-1 py-1">
+                     <div class="text-sm" @click="removeUser(u.computeID)">{{ u.computeID }} - {{ u.lastName }}, {{ u.firstName }}</div>
+                     <UButton icon="i-lucide-x" color="error" class="rounded-full" size="sm" :aria-label="`remove ${u.computeID}`" @click="removeUser(u.computeID)"/>
                   </div>
                </div>
             </div>
-         </FieldSet>
-         <div class="controls">
+         </UCard>
+         <div class="row-between">
             <b v-if="users.length == 1">There is {{ users.length }} pending registration</b>
             <b v-else>There are {{ users.length }} pending registrations</b>
-            <Button label="Create Registrations" @click="submitRegistrations" :disabled="submitDisabled"/>
+            <UButton label="Create Registrations" @click="submitRegistrations" :disabled="submitDisabled"/>
          </div>
       </div>
    </div>
@@ -45,10 +44,6 @@ import { ref, computed } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { useSystemStore } from "@/stores/system"
 import { useRegistrarStore } from "@/stores/registrar"
-import Select from 'primevue/select'
-import FieldSet from 'primevue/fieldset'
-import TextArea from 'primevue/textarea'
-import Message from 'primevue/message'
 import axios from 'axios'
 
 const system = useSystemStore()
@@ -133,119 +128,4 @@ const submitRegistrations = ( async ( ) => {
 </script>
 
 <style lang="scss" scoped>
-.registration {
-   margin: 0 auto 50px auto;
-   min-height: 600px;
-   text-align: left;
-
-   .form {
-      background-color: white;
-      padding: 20px;
-      border-radius: 0.3rem;
-      border: 1px solid $uva-grey-100;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-   }
-
-   .note {
-      color: $uva-grey-A;
-   }
-
-   div.row {
-      display: flex;
-      flex-flow: row nowrap;
-      justify-content: flex-start;
-      align-items: center;
-      gap: 0.5rem;
-
-      select,
-      .p-select {
-         flex-grow: 1;
-      }
-
-      label {
-         font-weight: bold;
-         text-align: right;
-         width: 90px;
-      }
-   }
-
-   .lookup {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-
-      div.user-lookup {
-         display: flex;
-         flex-flow: row nowrap;
-         gap: 0.5rem;
-         align-items: flex-start;
-      }
-
-      .users {
-         padding: 10px;
-         border-radius: 0.3rem;
-         min-height: 100px;
-         border: 1px solid $uva-grey-100;
-         display: flex;
-         flex-flow: row wrap;
-         justify-content: flex-start;
-         align-items: flex-start;
-         gap: 5px;
-
-         .registrant {
-            display: flex;
-            flex-flow: row nowrap;
-            gap: 8px;
-            align-items: center;
-            border: 1px solid $uva-grey-100;
-            border-radius: 50px;
-            padding: 6px;
-            background-color: #fafafa;
-            cursor: default;
-            button {
-               width: 24px;
-               height: 24px;
-            }
-         }
-      }
-   }
-
-   .errors {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-
-      .err {
-         display: inline-block;
-         color: $uva-red-A;
-         margin-left: 10px;
-         font-style: italic;
-      }
-   }
-
-   .controls {
-      display: flex;
-      flex-flow: row nowrap;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: baseline;
-      b {
-         font-size: 1.15em;
-      }
-   }
-}
-
-@media only screen and (min-width: 768px) {
-   .registration {
-      width: 75%;
-   }
-}
-
-@media only screen and (max-width: 768px) {
-   .registration {
-      width: 95%;
-   }
-}
 </style>

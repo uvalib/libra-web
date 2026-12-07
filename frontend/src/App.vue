@@ -14,9 +14,8 @@
          </template>
 
           <!-- this is the main menu. shows up in the center of the header if size allows -->
-         <UNavigationMenu v-if="user.isSignedIn" highlight content-orientation="vertical" :items="libraMenu" 
-            
-         />
+         <UNavigationMenu v-if="user.isSignedIn" highlight content-orientation="vertical" :items="libraMenu" />
+
          <!-- hamburger menu slideover contents -->
          <template #content="{ close }">
             <div class="flex items-center justify-between bg-brand-blue text-white p-2 pl-3">
@@ -35,7 +34,7 @@
                <router-link to="/">
                   <img src="@/assets/LibraETD.svg" alt="libra etd"/>
                </router-link>
-               <div class="text-xs text-right">Online Archive of University of Virginia Scholarship</div>
+               <div class="text-xs text-right text-white">Online Archive of University of Virginia Scholarship</div>
             </div>   
          </template>
       </UHeader>
@@ -114,9 +113,11 @@ const libraMenu = computed( () => {
    }
 
    if ( user.isAdmin || user.isRegistrar) {
+      var userIcon = "i-lucide-user" 
+      if ( user.isAdmin )  userIcon = "i-lucide-shield-user" 
       let userMenu =
       {
-         label: `${user.firstName} ${user.lastName}`, icon: "i-lucide-user", children: [
+         label: `${user.firstName} ${user.lastName}`, icon: userIcon, children: [
             {label: "Sign out", icon: "i-lucide-log-out",  onSelect: ()=>signOut()}
          ]
       }
@@ -161,126 +162,4 @@ const errorClosed = (() => {
 </script>
 
 <style lang="scss">
-//  h1 {
-//    padding: 1.75rem 0;
-//    position: relative;
-//    font-weight: 700;
-//    color: $uva-brand-blue;
-//    margin: 0 ;
-//    font-size: 1.5em;
-// }
-// h2 {
-//    color: $uva-brand-blue;
-//    text-align: left;
-//    font-size: 1.3em;
-//    margin: 50px 0 17px 0;
-// }
-// select {
-//    padding: 0.5em;
-//    border-radius: 0.3rem;
-//    border-color: #cbd5e1;
-//    font-size: 1rem;
-//    color: #334155;
-// }
-
-// a {
-//    color: $uva-brand-blue-100;
-//    font-weight: 500;
-//    text-decoration: none;
-//    &:hover {
-//       text-decoration: underline;
-//       color: $uva-brand-blue-200;
-//    }
-// }
-
-// a:focus, input:focus, select:focus, textarea:focus, button.pool:focus, .pre-footer a:focus  {
-//    outline: 2px dotted $uva-brand-blue-100;
-//    outline-offset: 3px;
-// }
-// a:focus {
-//    border-radius: 0.3rem;
-// }
-// footer, div.main-header {
-//    a:focus {
-//       outline: 2px dotted $uva-grey-200;
-//       outline-offset: 3px;
-//    }
-// }
-
-header {
-   background-color: $uva-brand-blue;
-   color: white;
-   text-align: left;
-   position: relative;
-   box-sizing: border-box;
-   .impersonate {
-      background: $uva-blue-alt-300;
-      padding: 10px;
-      color: $uva-text-color-dark;
-      display: flex;
-      flex-flow: row wrap;
-      justify-content: space-between;
-      align-items: center;
-
-   }
-   .main-header {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      justify-content: space-between;
-      align-content: stretch;
-      align-items: center;
-      gap: 10px;
-   }
-   p.version {
-      margin: 5px 0 0 0;
-      font-size: 0.5em;
-      text-align: right;
-   }
-}
-// .authenticating {
-//    min-height:600px;
-//    margin-top:5%;
-//    font-size: 1.5rem;
-//    font-weight: bold;
-// }
-@media only screen and (min-width: 768px) {
-   .main-header {
-      padding: 1vw 20px 5px 10px;
-      div.library-link {
-         width: 250px;
-         order: 0;
-         flex: 0 1 auto;
-         align-self: flex-start;
-      }
-      div.site-link {
-         order: 0;
-         text-align: right;
-         .sub {
-            display: block;
-            font-size: 0.9em;
-         }
-      }
-   }
-}
-@media only screen and (max-width: 768px) {
-   .main-header {
-      padding: 1vw 2vw;
-      div.library-link {
-         width: 250px;
-         flex: 0 1 auto;
-         align-self: flex-start;
-      }
-      div.site-link {
-         text-align: right;
-         img {
-            width: 60%;
-         }
-         .sub {
-            display: block;
-            font-size: 0.85em;
-         }
-      }
-   }
-}
 </style>
