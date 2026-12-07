@@ -85,11 +85,14 @@ export default defineConfig({
             },
             header: {
                slots: {
-                  root: "bg-brand-blue h-auto",    // h-auto needed to make header height include bottom slot
-                  container: "p-2! max-w-full!",   // by default it wanst to make narrow content, force full width 
-                  right: "text-white",
-                  title: "hover:bg-brand-blue-alt"
-               }
+                  root: "bg-brand-blue h-auto",                // h-auto needed to make header height include bottom slot
+                  container: "sm:px-2 lg:px-4 p-2 max-w-full", // by default it wanst to make narrow content, force full width 
+                  title: "hover:bg-brand-blue-alt",
+                  right: "items-start",
+                  toggle: "text-white hover:bg-brand-blue-alt hover:text-white active:bg-brand-blue-alt aria-expanded:bg-brand-blue-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+                  overlay: "bg-brand-grey/70 z-60",      // overlay hamburger menu overlay; z to make it above header
+                  content: "bg-white divide-y-0 ring-0 sm:ring-0 sm:max-w-xs z-60 h-fit rounded-l-md border-b border-brand-blue"   // this is the ovelay background   
+               },
             },
             input: {
                slots: {
@@ -154,6 +157,15 @@ export default defineConfig({
                   active: {
                      true: {
                         childLink: 'before:bg-white hover:bg-brand-blue-alt-300 rounded-lg',
+                     }
+                  },
+                  orientation: {
+                     vertical: {
+                        root: 'text-brand-blue!',
+                        link: 'rounded-sm hover:bg-brand-blue-alt-300/60  hover:ring hover:ring-brand-blue-alt-200 no-underline!',
+                        linkLabel: 'text-black',
+                        linkLeadingIcon: 'text-black!',
+                        linkTrailingIcon: 'text-black!',
                      }
                   }
                },
