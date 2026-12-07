@@ -147,11 +147,11 @@ export default defineConfig({
             },
             navigationMenu: {
                slots: {
-                  link: "rounded-lg focus-visible:before:outline-brand-blue-alt-200 focus-visible:before:outline-1 hover:bg-brand-blue-alt",
+                  link: "rounded-lg hover:no-underline focus-visible:before:outline-brand-blue-alt-200 focus-visible:before:outline-1 hover:bg-brand-blue-alt",
                   linkLabel: "text-white",
                   linkLeadingIcon: "!text-white",
                   linkTrailingIcon: "!text-white",
-                  childLink: "rounded-lg focus-visible:before:outline-brand-blue-alt focus-visible:before:outline-1 hover:bg-brand-blue-alt-300",
+                  childLink: "rounded-lg hover:no-underline focus-visible:before:outline-brand-blue-alt focus-visible:before:outline-1 hover:bg-brand-blue-alt-300",
                },
                variants: {
                   active: {
