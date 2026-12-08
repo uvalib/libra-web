@@ -1,7 +1,7 @@
 <template>
    <div class="w-[95%] lg:w-[75%] mx-auto">
       <h1>Deposit Registration</h1>
-      <div class="p-10 bg-white border border-brand-grey-100 rounded-md column gap-6">
+      <div class="p-8 bg-white border border-brand-grey-100 rounded-md column gap-6">
          <div class="row-left gap-2 items-center">
             <label id="program-sel" class="font-bold w-22 text-right">Program:</label>
             <USelect v-model="program" class="grow" :items="system.optPrograms" ariaLabelledby="program-sel" placeholder="Select a program" />

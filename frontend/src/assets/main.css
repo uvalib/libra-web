@@ -86,7 +86,7 @@
 /* set default styles for html tags */
 @layer base {
    h1 {
-      @apply text-2xl/6 font-bold text-brand-blue py-6 text-center
+      @apply text-2xl/6 font-bold text-brand-blue py-6 text-left
    }
    a {
       @apply text-brand-blue-alt hover:underline underline-offset-3

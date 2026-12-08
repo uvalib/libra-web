@@ -1,70 +1,46 @@
 <template>
-   <div class="admin">
-      <h1>
-         <span>Admin Dashboard</span>
-         <Button severity="secondary" size="small" icon="pi pi-pen-to-square" label="Supported Mime Types" @click="editMimeTypesClicked()"/>
-      </h1>
+   <div class="w-[90%] mx-auto column gap-6">
+      <div class="row-between items-center">
+         <h1>Admin Dashboard</h1>
+         <UButton color="secondary" size="sm" icon="i-lucide-edit" label="Supported Mime Types" @click="editMimeTypesClicked()"/>
+      </div>
       <WaitSpinner v-if="admin.working" :overlay="true" message="<div>Please wait...</div><p>Loading works</p>" />
 
-      <div class="search">
-         <div class="search-input">
-            <IconField iconPosition="left" class="query">
-               <InputIcon class="pi pi-search" />
-               <InputText v-model="admin.query" @keypress="searchKeyPressed($event)" fluid aria-label="search works" id="admin-search"/>
-            </IconField>
-            <Button label="Search" @click="admin.search()" :loading="admin.working" :disabled="admin.working"/>
-         </div>
-         <Button severity="secondary" label="Reset Search" @click="admin.resetSearch()"/>
-         <Button severity="secondary" label="Export" @click="admin.exportCSV()"
+      <div class="row-left gap-2 items-center">
+         <UFieldGroup class="flex-1">
+            <UInput v-model="admin.query" icon="i-lucide-search" placeholder="Search..." @keypress="searchKeyPressed($event)" class="grow"/>
+            <UButton label="Search" @click="admin.search()" :disabled="admin.working"/>
+         </UFieldGroup>
+         <UButton color="secondary" label="Reset Search" @click="admin.resetSearch()"/>
+         <UButton color="secondary" label="Export" @click="admin.exportCSV()"
             :disabled="admin.total == 0 || admin.working || admin.searchCompleted == false|| admin.total >= system.maxSearchHits" :loading="admin.working"
          />
       </div>
 
-      <Fieldset legend="Filter Results">
-         <div class="filter-content">
-            <div class="row">
-               <div class="filter">
-                  <label for="status-filter">Status:</label>
-                  <Select v-model="admin.statusFilter" :options="publishOpts" optionLabel="label" optionValue="value" id="status-filter" @update:modelValue="statusChanged"/>
-               </div>
-               <div class="filter">
-                  <label for="src-filter">Source:</label>
-                  <Select id="src-filter" v-model="admin.sourceFilter" :options="sourceOpts" optionLabel="label" optionValue="value" />    
-               </div>
+      <UCard title="Filter Results">
+         <div class="column gap-4">
+            <div class="row-wrap gap-4">
+               <UFormField label="Status">
+                  <USelect v-model="admin.statusFilter" :items="publishOpts" @update:modelValue="statusChanged"/>
+               </UFormField>
+               <UFormField label="Source">
+                  <USelect v-model="admin.sourceFilter" :items="sourceOpts" />
+               </UFormField>
+               <UFormField label="Date Created">
+                  <UInputDate range v-model="admin.createdFilter" highlight separator-icon="i-lucide-arrow-right" locale="en-CA"
+                     :ui="{ segment: 'focus:bg-brand-blue-alt-300 group-hover:focus:bg-brand-blue-alt-300' }"/>
+               </UFormField>
+               <UFormField label="Date Published">
+                  <UInputDate range v-model="admin.publishedFilter" highlight separator-icon="i-lucide-arrow-right" locale="en-CA"
+                     :ui="{ segment: 'focus:bg-brand-blue-alt-300 group-hover:focus:bg-brand-blue-alt-300' }"/>
+               </UFormField>
             </div>
-            <div class="row">
-               <div class="filter">
-                  <label>Date Created:</label>
-                  <div class="range">
-                     <DatePicker v-model="admin.createdFilter.from" :maxDate="new Date()" dateFormat="yy-mm-dd" placeholder="Created from" 
-                        showIcon :showClear="true" @update:modelValue="admin.createdFilter.to = admin.createdFilter.from"
-                     />
-                     <span>to</span>
-                     <DatePicker v-model="admin.createdFilter.to" :maxDate="new Date()" :minDate="admin.createdFilter.from" 
-                        dateFormat="yy-mm-dd" placeholder="Created to" showIcon :showClear="true"
-                     />
-                  </div>
-               </div>
-    
-               <div class="filter">
-                  <label>Date Published:</label>
-                  <div class="range">
-                     <DatePicker v-model="admin.publishedFilter.from" :maxDate="new Date()" dateFormat="yy-mm-dd" placeholder="Published from" 
-                        showIcon :showClear="true" @update:modelValue="admin.publishedFilter.to = admin.publishedFilter.from"
-                     />
-                     <span>to</span>
-                     <DatePicker v-model="admin.publishedFilter.to" :maxDate="new Date()" :minDate="admin.publishedFilter.from" dateFormat="yy-mm-dd" 
-                        placeholder="Published to" showIcon :showClear="true"
-                     />
-                  </div>
-               </div>
-            </div>
-            <div class="footer">
+            <div class="row-between items-center">
                <span><b>NOTE</b>: For date ranges both 'to' and 'from' are required.</span>
-               <Button label="Apply Filter" icon="pi pi-filter" @click="applyFilter" style="margin-left: auto;"/>
+               <UButton label="Apply Filter" icon="i-lucide-filter" @click="applyFilter" />
             </div>
          </div>
-      </Fieldset>
+      </UCard>
 
       <h2 v-if="admin.searchCompleted == false">
          Recent Activity
@@ -123,13 +99,13 @@
          <Column header="Actions" style="width:75px">
             <template #body="slotProps">
                <div  class="acts">
-                  <Button asChild v-slot="btnProps" severity="secondary" size="small">
+                  <Button asChild v-slot="btnProps" color="secondary" size="small">
                      <RouterLink :to="`/admin/etd/${slotProps.data.id}`" :class="btnProps.class" :aria-describedby="slotProps.data.id">
                         Edit Work
                      </RouterLink>
                   </Button>
                   <AuditsPanel :workID="slotProps.data.id" :workTitle="slotProps.data.title"/>
-                  <Button v-if="slotProps.data.author.computeID" :label="`Become User ${slotProps.data.author.computeID}`" severity="secondary"
+                  <Button v-if="slotProps.data.author.computeID" :label="`Become User ${slotProps.data.author.computeID}`" color="secondary"
                      size="small" @click="admin.becomeUser(slotProps.data.author.computeID)"
                   />
                   <a v-if="slotProps.data.published" class="public-view" target="_blank" aria-describedby="new-window"
@@ -151,25 +127,20 @@
          <Chip v-for="mime in system.mimeTypes" :label="mime" removable @remove="removeMimeType(mime)"/>
       </div>
       <template #footer>
-         <Button label="Cancel" severity="secondary" @click="editMime=false"/>
+         <Button label="Cancel" color="secondary" @click="editMime=false"/>
          <Button label="Update" autofocus  @click="updateMimeTypes()"/>
       </template>
    </Dialog>
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, shallowRef } from 'vue'
 import { useAdminStore } from "@/stores/admin"
 import { useSystemStore } from "@/stores/system"
-import Fieldset from 'primevue/fieldset'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-import IconField from 'primevue/iconfield'
-import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
-import Select from 'primevue/select'
 import AuditsPanel from '@/components/AuditsPanel.vue'
-import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 import Chip from 'primevue/chip'
 import WaitSpinner from '@/components/WaitSpinner.vue'
@@ -179,6 +150,10 @@ const system = useSystemStore()
 
 const newMime = ref("")
 const editMime = ref(false)
+// const createdDates = shallowRef({
+//   start: today( getLocalTimeZone() ).subtract({months: 3}),
+//   end:  today( getLocalTimeZone() )
+// })
 
 const publishOpts = computed(() => {
    return[ {label: "Any", value: "any"}, {label: "Draft", value: "draft"}, {label: "Published", value: "published"} ]
@@ -258,169 +233,149 @@ const searchKeyPressed = ((event) => {
 </script>
 
 <style lang="scss" scoped>
-@media only screen and (min-width: 768px) {
-   .admin {
-       width: 90%;
-      .search {
-         gap: 1rem;
-         justify-content: flex-start;
-      }
-   }
-}
-@media only screen and (max-width: 768px) {
-   .admin {
-      width: 95%;
-      gap: 10px;
-      .search {
-         gap: 10px;
-         justify-content: flex-end;
-      }
-   }
-}
+// .admin {
+//    margin: 0 auto 50px;
+//    min-height: 600px;
+//    text-align: left;
+//    display: flex;
+//    flex-direction: column;
+//    gap: 20px;
 
-.admin {
-   margin: 0 auto 50px;
-   min-height: 600px;
-   text-align: left;
-   display: flex;
-   flex-direction: column;
-   gap: 20px;
+//    h1 {
+//       display: flex;
+//       flex-flow: row wrap;
+//       justify-content: space-between;
+//       gap: 10px;
+//       padding-bottom: 0;
+//    }
 
-   h1 {
-      display: flex;
-      flex-flow: row wrap;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 0;
-   }
+//    div.filter-content {
+//       display: flex;
+//       flex-direction: column;
+//       gap: 20px;
+//       padding-top: 10px;
+//       .row {
+//          display: flex;
+//          flex-flow: row wrap;
+//          justify-content: flex-start;
+//          align-items: baseline;
+//          gap: 25px;
+//       }
+//       .filter, .range {
+//          display: flex;
+//          flex-flow: row wrap;
+//          justify-content: flex-start;
+//          align-items: baseline;
+//          gap: 10px;
+//          label {
+//             white-space: nowrap;;
+//          }
+//       }
+//       .footer {
+//          display: flex;
+//          flex-flow: row wrap;
+//          justify-content: space-between;
+//          align-items: baseline;
+//       }
+//    }
 
-   div.filter-content {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      padding-top: 10px;
-      .row {
-         display: flex;
-         flex-flow: row wrap;
-         justify-content: flex-start;
-         align-items: baseline;
-         gap: 25px;
-      }
-      .filter, .range {
-         display: flex;
-         flex-flow: row wrap;
-         justify-content: flex-start;
-         align-items: baseline;
-         gap: 10px;
-         label {
-            white-space: nowrap;;
-         }
-      }
-      .footer {
-         display: flex;
-         flex-flow: row wrap;
-         justify-content: space-between;
-         align-items: baseline;
-      }
-   }
-
-   h2 {
-      margin: 0;
-   }
+//    h2 {
+//       margin: 0;
+//    }
 
    
-   a.public-view {
-      display: flex;
-      flex-flow: row nowrap;
-      gap: 5px;
-      align-items: center;
-      justify-content: center;
-      margin-top: 10px;
-   }
+//    a.public-view {
+//       display: flex;
+//       flex-flow: row nowrap;
+//       gap: 5px;
+//       align-items: center;
+//       justify-content: center;
+//       margin-top: 10px;
+//    }
 
-   .cap-note {
-      text-align: center;
-      display: flex;
-      flex-flow: row nowrap;
-      gap: 10px;
-      justify-content: center;
-      align-items: center;
-      background-color: $uva-red-A;
-      color: white;
-      font-weight: bold;
-      padding: 5px;
-      border-radius: 0.3rem;
-      i {
-         font-weight: bold;
-         font-size: 1.25rem
-      }
-   }
+//    .cap-note {
+//       text-align: center;
+//       display: flex;
+//       flex-flow: row nowrap;
+//       gap: 10px;
+//       justify-content: center;
+//       align-items: center;
+//       background-color: $uva-red-A;
+//       color: white;
+//       font-weight: bold;
+//       padding: 5px;
+//       border-radius: 0.3rem;
+//       i {
+//          font-weight: bold;
+//          font-size: 1.25rem
+//       }
+//    }
 
-   .search {
-      display: flex;
-      flex-flow: row wrap;
-      align-items: center;
-      justify-content: flex-start;
-      margin-top: 20px;
-      label {
-         display: flex;
-         flex-flow: row wrap;
-         gap: 10px;
-         justify-content: flex-start;
-         align-items: baseline;
-      }
-      .p-select {
-         width: 130px;
-         text-align: center;
-      }
-      .search-input {
-         display: flex;
-         flex-flow: row nowrap;
-         justify-content: flex-start;
-         align-items: center;
-         gap: 0;
-         flex-grow: 1;
-         input {
-            border-radius: 0.3rem 0 0 0.3rem;
-            border-right:0;
-         }
-         button {
-            border-radius:  0 0.3rem 0.3rem 0;
-         }
-         .query {
-            flex-grow: 1;
-         }
-      }
-   }
+//    .search {
+//       display: flex;
+//       flex-flow: row wrap;
+//       align-items: center;
+//       justify-content: flex-start;
+//       margin-top: 20px;
+//       label {
+//          display: flex;
+//          flex-flow: row wrap;
+//          gap: 10px;
+//          justify-content: flex-start;
+//          align-items: baseline;
+//       }
+//       .p-select {
+//          width: 130px;
+//          text-align: center;
+//       }
+//       .search-input {
+//          display: flex;
+//          flex-flow: row nowrap;
+//          justify-content: flex-start;
+//          align-items: center;
+//          gap: 0;
+//          flex-grow: 1;
+//          input {
+//             border-radius: 0.3rem 0 0 0.3rem;
+//             border-right:0;
+//          }
+//          button {
+//             border-radius:  0 0.3rem 0.3rem 0;
+//          }
+//          .query {
+//             flex-grow: 1;
+//          }
+//       }
+//    }
 
-   .none {
-      text-align: center;
-      font-size: 1.25em;
-      color: $uva-grey-A;
-      font-style: italic;
-      padding: 20px;
-   }
-   .na {
-      color: $uva-grey-A;
-      font-style: italic;
-   }
-   .acts {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: flex-start;
-      gap: 0.5rem;
-   }
-}
-.add-mime {
-   display: flex;
-   flex-flow: row nowrap;
-   gap: 10px;
-   margin-bottom: 15px;
-}
-.types {
-   display: flex;
-   flex-flow: row wrap;
-   gap: 10px;
-}
+//    .none {
+//       text-align: center;
+//       font-size: 1.25em;
+//       color: $uva-grey-A;
+//       font-style: italic;
+//       padding: 20px;
+//    }
+//    .na {
+//       color: $uva-grey-A;
+//       font-style: italic;
+//    }
+//    .acts {
+//       display: flex;
+//       flex-direction: column;
+//       align-items: stretch;
+//       justify-content: flex-start;
+//       gap: 0.5rem;
+//    }
+// }
+// .add-mime {
+//    display: flex;
+//    flex-flow: row nowrap;
+//    gap: 10px;
+//    margin-bottom: 15px;
+// }
+// .types {
+//    display: flex;
+//    flex-flow: row wrap;
+//    gap: 10px;
+// }
 </style>

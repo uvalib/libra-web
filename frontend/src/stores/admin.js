@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import axios from 'axios'
-import dayjs from 'dayjs'
 import { useSystemStore } from './system'
 import { useETDStore } from './etd'
 import { useUserStore } from './user'
@@ -19,8 +18,8 @@ export const useAdminStore = defineStore('admin', {
       sortOrder: "",
       statusFilter: "any",
       sourceFilter: "any",
-      publishedFilter: { from: null, to: null},
-      createdFilter:  { from: null, to: null},
+      publishedFilter: { start: null, end: null},
+      createdFilter:  { start: null, end: null},
       impersonate: {
          adminJWT: "",
          userID: "",
@@ -36,21 +35,21 @@ export const useAdminStore = defineStore('admin', {
          return state.impersonate.adminID
       },
       createdFilterSet: state => {
-         return state.createdFilter.to != null && state.createdFilter.from != null
+         return state.createdFilter.end != null && state.createdFilter.start != null
       },
       isCreatedFilterValid: state => {
          return (
-            state.createdFilter.to == null && state.createdFilter.from == null ||
-            state.createdFilter.to != null && state.createdFilter.from != null
+            state.createdFilter.end == null && state.createdFilter.start == null ||
+            state.createdFilter.end != null && state.createdFilter.start != null
          )
       },
       publishedFilterSet: state => {
-         return state.publishedFilter.to != null && state.publishedFilter.from != null
+         return state.publishedFilter.end != null && state.publishedFilter.start != null
       },
       isPublishedFilterValid: state => {
          return (
-            state.publishedFilter.to == null && state.publishedFilter.from == null ||
-            state.publishedFilter.to != null && state.publishedFilter.from != null
+            state.publishedFilter.end == null && state.publishedFilter.start == null ||
+            state.publishedFilter.end != null && state.publishedFilter.start != null
          )
       },
    },
@@ -79,6 +78,8 @@ export const useAdminStore = defineStore('admin', {
          this.createdFilter = { from: null, to: null}   
       },
       search() {
+         console.log("SEARH: CREATED")
+         console.log(this.createdFilter)
          const system = useSystemStore()
          this.working = true
          let url = `/api/admin/search?q=${this.query}&offset=${this.offset}&limit=${this.limit}`
@@ -92,13 +93,13 @@ export const useAdminStore = defineStore('admin', {
             url += `&source=${this.sourceFilter}`
          }
          if ( this.publishedFilterSet ) {
-            const from = dayjs(this.publishedFilter.from).format("YYYY-MM-DD")
-            const to = dayjs(this.publishedFilter.to).format("YYYY-MM-DD")
+            const from = this.publishedFilter.start.toString()
+            const to = this.publishedFilter.end.toString()
             url += `&published=${from} to ${to}`
          }
          if ( this.createdFilterSet ) {
-            const from = dayjs(this.createdFilter.from).format("YYYY-MM-DD")
-            const to = dayjs(this.createdFilter.to).format("YYYY-MM-DD")
+            const from = this.createdFilter.start.toString()
+            const to = this.createdFilter.end.toString()
             url += `&created=${from} to ${to}`
          }
          axios.get(url).then(response => {
@@ -132,13 +133,13 @@ export const useAdminStore = defineStore('admin', {
             url += `&source=${this.sourceFilter}`
          }
          if ( this.publishedFilterSet ) {
-            const from = dayjs(this.publishedFilter.from).format("YYYY-MM-DD")
-            const to = dayjs(this.publishedFilter.to).format("YYYY-MM-DD")
+            const from = this.publishedFilter.start.toString()
+            const to = this.publishedFilter.end.toString()
             url += `&published=${from} to ${to}`
          }
          if ( this.createdFilterSet ) {
-            const from = dayjs(this.createdFilter.from).format("YYYY-MM-DD")
-            const to = dayjs(this.createdFilter.to).format("YYYY-MM-DD")
+            const from = this.createdFilter.start.toString()
+            const to = this.createdFilter.end.toString()
             url += `&created=${from} to ${to}`
          }
          url += `&export=${this.total}`
