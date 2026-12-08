@@ -27,6 +27,7 @@
                   <USelect v-model="admin.sourceFilter" :items="sourceOpts" />
                </UFormField>
                <UFormField label="Date Created">
+                  <!-- note: locale="en-CA" is needed to get yyyy-mm-dd formatted dates -->
                   <UInputDate range v-model="admin.createdFilter" highlight separator-icon="i-lucide-arrow-right" locale="en-CA"
                      :ui="{ segment: 'focus:bg-brand-blue-alt-300 group-hover:focus:bg-brand-blue-alt-300' }"/>
                </UFormField>
@@ -36,7 +37,7 @@
                </UFormField>
             </div>
             <div class="row-between items-center">
-               <span><b>NOTE</b>: For date ranges both 'to' and 'from' are required.</span>
+               <span><b>IMPORTANT</b>: Date ranges require complete 'yyyy-mm-dd' values in both 'to' and 'from'.</span>
                <UButton label="Apply Filter" icon="i-lucide-filter" @click="applyFilter" />
             </div>
          </div>
@@ -134,7 +135,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, shallowRef } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useAdminStore } from "@/stores/admin"
 import { useSystemStore } from "@/stores/system"
 import DataTable from 'primevue/datatable'
@@ -150,10 +151,6 @@ const system = useSystemStore()
 
 const newMime = ref("")
 const editMime = ref(false)
-// const createdDates = shallowRef({
-//   start: today( getLocalTimeZone() ).subtract({months: 3}),
-//   end:  today( getLocalTimeZone() )
-// })
 
 const publishOpts = computed(() => {
    return[ {label: "Any", value: "any"}, {label: "Draft", value: "draft"}, {label: "Published", value: "published"} ]
@@ -196,7 +193,7 @@ const statusChanged = (() => {
 
 const applyFilter = (() => {
    if (admin.isCreatedFilterValid == false || admin.isPublishedFilterValid == false) {
-      system.toastError("Incomplete date rage", "Please specify both to and from dates in the date filter")
+      system.toastError("Incomplete date range", "Please specify both to and from dates in the date filter")
       return
    }
    admin.search()

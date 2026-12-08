@@ -72,14 +72,12 @@ export const useAdminStore = defineStore('admin', {
          })
       },
       clearPublishedFiter() {
-         this.publishedFilter = { from: null, to: null}   
+         this.publishedFilter = { start: null, end: null}   
       },
       clearCreatedFiter() {
-         this.createdFilter = { from: null, to: null}   
+         this.createdFilter = { start: null, end: null}   
       },
       search() {
-         console.log("SEARH: CREATED")
-         console.log(this.createdFilter)
          const system = useSystemStore()
          this.working = true
          let url = `/api/admin/search?q=${this.query}&offset=${this.offset}&limit=${this.limit}`

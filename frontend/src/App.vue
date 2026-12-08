@@ -64,7 +64,6 @@ import { RouterView, useRouter } from 'vue-router'
 import { useSystemStore } from "@/stores/system"
 import { useUserStore } from "@/stores/user"
 import { useAdminStore } from "@/stores/admin"
-import { useToast } from "primevue/usetoast"
 
 const toast = useToast()
 const router = useRouter()
