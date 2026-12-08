@@ -37,7 +37,7 @@
                </UFormField>
             </div>
             <div class="row-between items-center">
-               <span><b>IMPORTANT</b>: Date ranges require complete 'yyyy-mm-dd' values in both 'to' and 'from'.</span>
+               <span><b>IMPORTANT</b>: Date ranges require complete 'yyyy-mm-dd' values for both 'to' and 'from'.</span>
                <UButton label="Apply Filter" icon="i-lucide-filter" @click="applyFilter" />
             </div>
          </div>
@@ -51,7 +51,7 @@
             <UIcon class="size-6" name="i-lucide-triangle-exclamation-point"/>
             <span class="font-bold">Results are capped at {{ system.maxSearchHits }} hits. Please narrow your search.</span>
          </div>
-         <div class="row-between">
+         <div v-if="admin.total > 0" class="row-between">
             <div class="row-left gap-4">
                <UPagination color="neutral" variant="ghost" show-edges
                   v-model:page="admin.currPage" :items-per-page="admin.limit" 
@@ -62,7 +62,7 @@
             <span>Total works: {{ admin.total }}</span>
          </div>
       </template>
-      <UTable :data="admin.hits" :columns="columns" v-model:sorting="sorting" >
+      <UTable :data="admin.hits" :columns="columns" v-model:sorting="sorting" :empty="`No matching works found for '${admin.query}'`" >
          <template #source-cell="{ row }">
             <div v-if="row.original.source=='sis'" class="capitalize">{{ row.original.source }}</div>
             <div v-else-if="row.original.source=='libra-oa'">Libra-OA</div>
@@ -99,16 +99,16 @@
             <div v-else class="italic">Undefined</div>
          </template>
          <template #actions-cell="{ row }">
-            <div  class="column gap-1">
-               <UButton label="Edit Work" color="secondary" size="sm" :to="`/admin/etd/${row.original.id}`"/>
+            <div  class="column gap-2">
+               <UButton label="Edit Work" color="secondary" size="sm" :to="`/admin/etd/${row.original.id}`" class="justify-center hover:no-underline"/>
                <AuditsPanel :workID="row.original.id" :workTitle="row.original.title"/>
-               <Button v-if="row.original.author.computeID" :label="`Become User ${row.original.author.computeID}`" color="secondary"
-                  size="small" @click="admin.becomeUser(row.original.author.computeID)"
+               <UButton v-if="row.original.author.computeID" :label="`Become User ${row.original.author.computeID}`" color="secondary"
+                  size="sm" @click="admin.becomeUser(row.original.author.computeID)"
                />
-               <a v-if="row.original.published" class="public-view" target="_blank" aria-describedby="new-window"
+               <a v-if="row.original.published" class="row-center gap-2" target="_blank" aria-describedby="new-window"
                   :href="`./public_view/${row.original.id}`">
-                  <span>Public View</span>
-                  <i class="pi pi-external-link"/>
+                  <div>Public View</div>
+                  <UIcon name="i-lucide-external-link" class="size-5"/>
                </a>
             </div>
          </template>
