@@ -46,7 +46,7 @@ export default defineConfig({
                   {
                      color: "neutral",
                      variant: "outline",
-                     class: "hover:bg-brand-blue-alt-300 focus:outline-offset-2 disabled:bg-brand-grey-200 disabled:text-brand-grey",
+                     class: "hover:bg-brand-blue-alt-300 border-brand-grey-100! focus:outline-offset-2 disabled:bg-brand-grey-200 disabled:text-brand-grey",
                   },
                   {
                      color: "neutral",

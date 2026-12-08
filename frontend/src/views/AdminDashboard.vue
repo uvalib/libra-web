@@ -43,107 +43,107 @@
          </div>
       </UCard>
 
-      <h2 v-if="admin.searchCompleted == false">
+      <h2 v-if="admin.searchCompleted == false" class="font-bold text-lg">
          Recent Activity
       </h2>
-      <DataTable :value="admin.hits" ref="adminHits" dataKey="id"
-            stripedRows showGridlines responsiveLayout="scroll"
-            :lazy="true" :paginator="true" 
-            @page="onPage($event)"  paginatorPosition="both"
-            :first="admin.offset" :rows="admin.limit" :totalRecords="admin.total" :rowsPerPageOptions="[25,50,100]"
-            paginatorTemplate="FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink RowsPerPageDropdown"
-            currentPageReportTemplate="{first} - {last} of {totalRecords}"
-            :loading="admin.working" removableSort @sort="onSort($event)"  :sortField="admin.sortField"
-      >
-         <template #header v-if="admin.total >= system.maxSearchHits">
-            <div class="cap-note"><i class="pi pi-exclamation-triangle"></i>Results are capped at {{ system.maxSearchHits }} hits. Please narrow your search.</div>
+      <template v-else >
+         <div class="bg-brand-red-A text-white row-center gap-2 p-2 rounded-md" v-if="admin.total >= system.maxSearchHits">
+            <UIcon class="size-6" name="i-lucide-triangle-exclamation-point"/>
+            <span class="font-bold">Results are capped at {{ system.maxSearchHits }} hits. Please narrow your search.</span>
+         </div>
+         <div class="row-between">
+            <div class="row-left gap-4">
+               <UPagination color="neutral" variant="ghost" show-edges
+                  v-model:page="admin.currPage" :items-per-page="admin.limit" 
+                  :total="admin.total" @update:page="pageChanged"
+               />
+               <USelect v-model="admin.limit" :items="[25,50,100]" @change="perPageChanged" />
+            </div>
+            <span>Total works: {{ admin.total }}</span>
+         </div>
+      </template>
+      <UTable :data="admin.hits" :columns="columns" v-model:sorting="sorting" >
+         <template #source-cell="{ row }">
+            <div v-if="row.original.source=='sis'" class="capitalize">{{ row.original.source }}</div>
+            <div v-else-if="row.original.source=='libra-oa'">Libra-OA</div>
+            <div v-else class="capitalize">{{ row.original.source }}</div>
          </template>
+         <template #created-header="{ column }">
+            <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
+               <span class="text-start">{{ column.columnDef.header }}</span>
+            </UButton>
+         </template>
+         <template #created-cell="{ row }">
+            {{ $formatDateTime(row.original.created) }}
+         </template>
+         <template #modified-header="{ column }">
+            <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
+               <span class="text-start">{{ column.columnDef.header }}</span>
+            </UButton>
+         </template>
+         <template #modified-cell="{ row }">
+            <div v-if="row.original.modified">{{ $formatDateTime(row.original.modified) }}</div>
+            <div v-else class="italic">N/A</div>
+         </template>
+         <template #published-header="{ column }">
+            <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
+               <span class="text-start">{{ column.columnDef.header }}</span>
+            </UButton>
+         </template>
+         <template #published-cell="{ row }">
+            <div v-if="row.original.published">{{ $formatDateTime(row.original.published) }}</div>
+            <div v-else class="italic">N/A</div>
+         </template>
+         <template #title-cell="{ row }">
+            <div v-if="row.original.title">{{ row.original.title }}</div>
+            <div v-else class="italic">Undefined</div>
+         </template>
+         <template #actions-cell="{ row }">
+            <div  class="column gap-1">
+               <UButton label="Edit Work" color="secondary" size="sm" :to="`/admin/etd/${row.original.id}`"/>
+               <AuditsPanel :workID="row.original.id" :workTitle="row.original.title"/>
+               <Button v-if="row.original.author.computeID" :label="`Become User ${row.original.author.computeID}`" color="secondary"
+                  size="small" @click="admin.becomeUser(row.original.author.computeID)"
+               />
+               <a v-if="row.original.published" class="public-view" target="_blank" aria-describedby="new-window"
+                  :href="`./public_view/${row.original.id}`">
+                  <span>Public View</span>
+                  <i class="pi pi-external-link"/>
+               </a>
+            </div>
+         </template>
+      </UTable>
+      <!-- 
          <template #empty>
             <div v-if="admin.searchCompleted" class="none">No matching works found for {{ admin.query }}</div>
             <div v-else class="none">Enter a search query to see matching works</div>
          </template>
-         <template #loading>Loading works. Please wait. </template>
-         <Column field="source" header="Source" style="width:120px">
-            <template #body="slotProps">
-               <div v-if="slotProps.data.source=='sis'" style="text-transform: uppercase;">{{ slotProps.data.source }}</div>
-               <div v-else-if="slotProps.data.source=='libra-oa'" style="white-space: nowrap;">Libra-OA</div>
-               <div v-else style="text-transform: capitalize;">{{ slotProps.data.source }}</div>
-            </template>
-         </Column>
-         <Column field="id" header="ID" class="nowrap" style="width:230px"/>
-         <Column field="created" header="Created" dataType="date" sortable class="nowrap">
-            <template #body="slotProps">{{ $formatDateTime(slotProps.data.created)}}</template>
-         </Column>
-         <Column field="modified" header="Modified" sortable class="nowrap">
-            <template #body="slotProps">
-               <div v-if="slotProps.data.modified">{{ $formatDateTime(slotProps.data.modified) }}</div>
-               <div v-else class="na">N/A</div>
-            </template>
-         </Column>
-         <Column field="published" header="Published" sortable class="nowrap">
-            <template #body="slotProps">
-               <div v-if="slotProps.data.published">{{ $formatDateTime(slotProps.data.published) }}</div>
-               <div v-else class="na">N/A</div>
-            </template>
-         </Column>
-         <Column field="author" header="Author">
-            <template #body="slotProps">
-               {{ slotProps.data.author.lastName }}, {{ slotProps.data.author.firstName }}
-            </template>
-         </Column>
-         <Column field="title" header="Title" sortable>
-            <template #body="slotProps">
-               <span v-if="slotProps.data.title" :id="slotProps.data.id" v-html="slotProps.data.title"></span>
-               <span v-else class="na">Undefined</span>
-            </template>
-         </Column>
-         <Column header="Actions" style="width:75px">
-            <template #body="slotProps">
-               <div  class="acts">
-                  <Button asChild v-slot="btnProps" color="secondary" size="small">
-                     <RouterLink :to="`/admin/etd/${slotProps.data.id}`" :class="btnProps.class" :aria-describedby="slotProps.data.id">
-                        Edit Work
-                     </RouterLink>
-                  </Button>
-                  <AuditsPanel :workID="slotProps.data.id" :workTitle="slotProps.data.title"/>
-                  <Button v-if="slotProps.data.author.computeID" :label="`Become User ${slotProps.data.author.computeID}`" color="secondary"
-                     size="small" @click="admin.becomeUser(slotProps.data.author.computeID)"
-                  />
-                  <a v-if="slotProps.data.published" class="public-view" target="_blank" aria-describedby="new-window"
-                     :href="`./public_view/${slotProps.data.id}`">
-                     <span>Public View</span>
-                     <i class="pi pi-external-link"/>
-                  </a>
-               </div>
-            </template>
-         </Column>
-      </DataTable>
+    -->
    </div>
-   <Dialog v-model:visible="editMime" :modal="true" style="max-width: 450px;" header="Supported Mime Types" @hide="editMime=false">
-      <div class="add-mime">
-         <InputText v-model="newMime" fluid />
-         <Button label="Add" icon="pi pi-plus" @click="addMimeTypeClicked()" />
-      </div>
-      <div class="types">
-         <Chip v-for="mime in system.mimeTypes" :label="mime" removable @remove="removeMimeType(mime)"/>
-      </div>
-      <template #footer>
-         <Button label="Cancel" color="secondary" @click="editMime=false"/>
-         <Button label="Update" autofocus  @click="updateMimeTypes()"/>
+
+    <UModal v-model:open="editMime" :modal="true" :dismissible="false" :close="false" title="Supported Mime Types" @leave="editMime=false">
+      <template #body>
+         <div class="row-left items-center gap-2">
+            <UInput v-model="newMime" class="flex-1" />   
+            <UButton label="Add" icon="i-lucide-plus" @click="addMimeTypeClicked()" />
+         </div>
+         <div class="row-wrap items-center gap-2 mt-4">
+            <UButton v-for="mime in system.mimeTypes" :label="mime" class="rounded-full" 
+               color="secondary" size="sm" icon="i-lucide-circle-x" @click="removeMimeType(mime)"/>
+         </div>
       </template>
-   </Dialog>
+      <template #footer>
+         <UButton label="Cancel" color="secondary" @click="editMime=false"/>
+         <UButton label="Update" @click="updateMimeTypes()"/>
+      </template>
+    </UModal>
 </template>
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
 import { useAdminStore } from "@/stores/admin"
 import { useSystemStore } from "@/stores/system"
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
-import InputText from 'primevue/inputtext'
 import AuditsPanel from '@/components/AuditsPanel.vue'
-import Dialog from 'primevue/dialog'
-import Chip from 'primevue/chip'
 import WaitSpinner from '@/components/WaitSpinner.vue'
 
 const admin = useAdminStore()
@@ -151,6 +151,18 @@ const system = useSystemStore()
 
 const newMime = ref("")
 const editMime = ref(false)
+
+const sorting = ref([])
+const columns = [
+   { accessorKey: 'source', header: 'Source', meta: { class: { th: 'w-[100px]!', td: 'w-[100px]!' } } }, 
+   { accessorKey: 'id', header: 'ID', meta: { class: { th: 'w-[230px]!', td: 'w-[230px]!' } } }, 
+   { accessorKey: 'created', header: 'Created'},
+   { accessorKey: 'modified', header: 'Modified'},
+   { accessorKey: 'published', header: 'Published'},
+   { id: 'author', header: 'Author', accessorFn: (row) => `${row.author.lastName}, ${row.author.firstName}`},
+   { accessorKey: 'title', header: 'Title'},
+   { id: 'actions', header: "Actions" }
+]
 
 const publishOpts = computed(() => {
    return[ {label: "Any", value: "any"}, {label: "Draft", value: "draft"}, {label: "Published", value: "published"} ]
@@ -199,23 +211,30 @@ const applyFilter = (() => {
    admin.search()
 })
 
-const onPage = ((event) => {
-   admin.offset = event.first
-   admin.search()
+const perPageChanged = (() => {
+   admin.currPage = 1
+   pageChanged()
 })
-
-const onSort = ((event) => {
-   admin.sortField = ""
-   admin.sortOrder = ""
-   if (event.sortOrder == 1) {
-      admin.sortField = event.sortField
-      admin.sortOrder = "asc"
-
-   } else if (event.sortOrder == -1) {
-      admin.sortField = event.sortField
-      admin.sortOrder = "desc"
+const pageChanged = (() => {
+   searchToQueryParams()
+})
+const sortIcon = ((column) => {
+   const isSorted = column.getIsSorted()
+   if (isSorted) {
+      if (isSorted === 'asc') return 'i-lucide-arrow-up-narrow-wide'
+      return 'i-lucide-arrow-down-wide-narrow'
+   }
+   return 'i-lucide-arrow-up-down'
+})
+const sortClicked = (async (column) => {
+   const isSorted = column.getIsSorted()
+   admin.sortField = column.id
+   admin.sortOrder = "asc"
+   if (isSorted === "asc") {
+      admin.sortOrder = "desc"   
    }
    admin.search()
+   column.toggleSorting(column.getIsSorted() === 'asc')
 })
 
 const searchKeyPressed = ((event) => {

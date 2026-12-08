@@ -106,6 +106,9 @@
 .row-left {
     @apply flex flex-row flex-nowrap justify-start;
 }
+.row-center {
+    @apply flex flex-row flex-nowrap justify-center items-center;
+}
 .row-between {
     @apply flex flex-row flex-nowrap justify-between;
 }

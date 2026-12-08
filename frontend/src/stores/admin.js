@@ -10,7 +10,7 @@ export const useAdminStore = defineStore('admin', {
       working: false,
       hits: [],
       total: 0,
-      offset: 0,
+      currPage: 1,
       limit: 50,
       query: "",
       searchCompleted: false,
@@ -60,7 +60,8 @@ export const useAdminStore = defineStore('admin', {
       },
       getRecentActivity() {
          this.working = true
-         let url = `/api/admin/search?q=${this.query}&offset=${this.offset}&limit=${this.limit}&recent=1`
+         const offset = (this.currPage-1) * this.limit
+         let url = `/api/admin/search?q=${this.query}&offset=${offset}&limit=${this.limit}&recent=1`
          axios.get(url).then(response => {
             this.hits = response.data.hits
             this.total = response.data.total
