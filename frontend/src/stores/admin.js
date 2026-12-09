@@ -81,7 +81,8 @@ export const useAdminStore = defineStore('admin', {
       search() {
          const system = useSystemStore()
          this.working = true
-         let url = `/api/admin/search?q=${this.query}&offset=${this.offset}&limit=${this.limit}`
+         const offset = (this.currPage-1) * this.limit
+         let url = `/api/admin/search?q=${this.query}&offset=${offset}&limit=${this.limit}`
          if ( this.sortField != "" ) {
             url += `&sort=${this.sortField}&order=${this.sortOrder}`
          }
@@ -121,7 +122,8 @@ export const useAdminStore = defineStore('admin', {
          // TODO just call search with &export={total}
          const system = useSystemStore()
          this.working = true
-         let url = `/api/admin/search?q=${this.query}&offset=${this.offset}&limit=${this.limit}`
+         const offset = (this.currPage-1) * this.limit
+         let url = `/api/admin/search?q=${this.query}&offset=${offset}&limit=${this.limit}`
          if ( this.sortField != "" ) {
             url += `&sort=${this.sortField}&order=${this.sortOrder}`
          }

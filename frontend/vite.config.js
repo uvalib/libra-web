@@ -12,7 +12,7 @@ export default defineConfig({
             accordion: {
                slots: {
                   trigger: "rounded-none bg-brand-grey-200 p-2 border-1 border-brand-grey-100 flex justify-between text-lg font-semibold",
-                  body: "rounded-none border-1 border-brand-grey-100 border-t-0 p-4"
+                  body: "rounded-none border-1 border-brand-grey-100 border-t-0 p-4 ",
                }
             },
             button: {
@@ -20,7 +20,7 @@ export default defineConfig({
                   class: "cursor-pointer"
                },
                slots: {
-                  base: "disabled:opacity-40"
+                  base: "disabled:opacity-40 justify-center! hover:no-underline!",
                },
                compoundVariants: [
                   {
@@ -137,11 +137,12 @@ export default defineConfig({
             modal: {
                rounded: 'rounded-sm',
                slots: {
+                  overlay: 'z-100',
                   header: "bg-brand-teal-200 flex items-center gap-0 p-2.5 sm:px-2.5 min-h-0",
-                  content: "outline-brand-grey outline-1",
+                  content: "outline-brand-grey outline-1 z-100",
                   close: 'absolute top-1.5 end-1.5 rounded-full text-black hover:bg-brand-teal-100',
                   footer: "justify-end sm:px-4 p-4 pt-0",
-                  body: "border-0 !p-4",
+                  body: "border-0 p-4",
                   overlay: "!bg-brand-grey/70" // the /70 sets opacity
                }
             },

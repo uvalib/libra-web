@@ -1,14 +1,15 @@
 <template>
-   <ConfirmDialog position="top" />
-
    <UApp :toaster="toaster">
-      <UHeader mode="slideover" id="uva-header" title="UVA Library" to="https://library.virginia.edu">
-         <div class="impersonate" v-if="admin.isImpersonating">
-            <span>
-               You ({{admin.originalAdminID }}) are impersonating user: {{ user.displayName }} ({{ user.email }})
-            </span>
-            <Button icon="pi pi-sign-out" label="Back to Admin" @click="admin.endImpersonate()"/>
-         </div>
+      <UHeader mode="slideover" title="UVA Library" to="https://library.virginia.edu">
+          <template #top v-if="admin.isImpersonating">
+            <div class="row-between w-full bg-brand-blue-alt-300 p-2 items-center">
+               <span>
+                  You ({{admin.originalAdminID }}) are impersonating user: {{ user.displayName }} ({{ user.email }})
+               </span>
+               <UButton icon="i-lucide-log-out" label="Back to Admin" @click="admin.endImpersonate()"/>
+            </div>
+          </template>
+         
          <template #title>
             <UvaLibraryLogo class="w-55"/>
          </template>

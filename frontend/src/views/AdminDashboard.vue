@@ -1,5 +1,5 @@
 <template>
-   <div class="w-[90%] mx-auto column gap-6">
+   <div class="w-[90%] mx-auto column gap-4 pb-6">
       <div class="row-between items-center">
          <h1>Admin Dashboard</h1>
          <UButton color="secondary" size="sm" icon="i-lucide-edit" label="Supported Mime Types" @click="editMimeTypesClicked()"/>
@@ -43,15 +43,16 @@
          </div>
       </UCard>
 
-      <h2 v-if="admin.searchCompleted == false" class="font-bold text-lg">
-         Recent Activity
-      </h2>
-      <template v-else >
+      <div class="bg-white border border-brand-grey-100 rounded-md column">
+         <h2 v-if="admin.searchCompleted == false" class="bg-brand-grey-200 font-bold rounded-t-md p-4 sm:px-2 px-2 py-2 border-b border-brand-grey-100">
+            Recent Activity
+         </h2>
          <div class="bg-brand-red-A text-white row-center gap-2 p-2 rounded-md" v-if="admin.total >= system.maxSearchHits">
             <UIcon class="size-6" name="i-lucide-triangle-exclamation-point"/>
             <span class="font-bold">Results are capped at {{ system.maxSearchHits }} hits. Please narrow your search.</span>
          </div>
-         <div v-if="admin.total > 0" class="row-between">
+         <div v-if="admin.total > 0" class="row-between p-2 border-b items-center">
+            <span>Total works: {{ admin.total }}</span>
             <div class="row-left gap-4">
                <UPagination color="neutral" variant="ghost" show-edges
                   v-model:page="admin.currPage" :items-per-page="admin.limit" 
@@ -59,66 +60,62 @@
                />
                <USelect v-model="admin.limit" :items="[25,50,100]" @change="perPageChanged" />
             </div>
-            <span>Total works: {{ admin.total }}</span>
          </div>
-      </template>
-      <UTable :data="admin.hits" :columns="columns" v-model:sorting="sorting" :empty="`No matching works found for '${admin.query}'`" >
-         <template #source-cell="{ row }">
-            <div v-if="row.original.source=='sis'" class="capitalize">{{ row.original.source }}</div>
-            <div v-else-if="row.original.source=='libra-oa'">Libra-OA</div>
-            <div v-else class="capitalize">{{ row.original.source }}</div>
-         </template>
-         <template #created-header="{ column }">
-            <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
-               <span class="text-start">{{ column.columnDef.header }}</span>
-            </UButton>
-         </template>
-         <template #created-cell="{ row }">
-            {{ $formatDateTime(row.original.created) }}
-         </template>
-         <template #modified-header="{ column }">
-            <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
-               <span class="text-start">{{ column.columnDef.header }}</span>
-            </UButton>
-         </template>
-         <template #modified-cell="{ row }">
-            <div v-if="row.original.modified">{{ $formatDateTime(row.original.modified) }}</div>
-            <div v-else class="italic">N/A</div>
-         </template>
-         <template #published-header="{ column }">
-            <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
-               <span class="text-start">{{ column.columnDef.header }}</span>
-            </UButton>
-         </template>
-         <template #published-cell="{ row }">
-            <div v-if="row.original.published">{{ $formatDateTime(row.original.published) }}</div>
-            <div v-else class="italic">N/A</div>
-         </template>
-         <template #title-cell="{ row }">
-            <div v-if="row.original.title">{{ row.original.title }}</div>
-            <div v-else class="italic">Undefined</div>
-         </template>
-         <template #actions-cell="{ row }">
-            <div  class="column gap-2">
-               <UButton label="Edit Work" color="secondary" size="sm" :to="`/admin/etd/${row.original.id}`" class="justify-center hover:no-underline"/>
-               <AuditsPanel :workID="row.original.id" :workTitle="row.original.title"/>
-               <UButton v-if="row.original.author.computeID" :label="`Become User ${row.original.author.computeID}`" color="secondary"
-                  size="sm" @click="admin.becomeUser(row.original.author.computeID)"
-               />
-               <a v-if="row.original.published" class="row-center gap-2" target="_blank" aria-describedby="new-window"
-                  :href="`./public_view/${row.original.id}`">
-                  <div>Public View</div>
-                  <UIcon name="i-lucide-external-link" class="size-5"/>
-               </a>
-            </div>
-         </template>
-      </UTable>
-      <!-- 
-         <template #empty>
-            <div v-if="admin.searchCompleted" class="none">No matching works found for {{ admin.query }}</div>
-            <div v-else class="none">Enter a search query to see matching works</div>
-         </template>
-    -->
+  
+         <UTable :data="admin.hits" :columns="columns" v-model:sorting="sorting" :empty="`No matching works found for '${admin.query}'`" 
+            sticky class="h-[calc(100vh-510px)]" >
+         >
+            <template #source-cell="{ row }">
+               <div v-if="row.original.source=='sis'" class="capitalize">{{ row.original.source }}</div>
+               <div v-else-if="row.original.source=='libra-oa'">Libra-OA</div>
+               <div v-else class="capitalize">{{ row.original.source }}</div>
+            </template>
+            <template #created-header="{ column }">
+               <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
+                  <span class="text-start">{{ column.columnDef.header }}</span>
+               </UButton>
+            </template>
+            <template #created-cell="{ row }">
+               {{ $formatDateTime(row.original.created) }}
+            </template>
+            <template #modified-header="{ column }">
+               <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
+                  <span class="text-start">{{ column.columnDef.header }}</span>
+               </UButton>
+            </template>
+            <template #modified-cell="{ row }">
+               <div v-if="row.original.modified">{{ $formatDateTime(row.original.modified) }}</div>
+               <div v-else class="italic">N/A</div>
+            </template>
+            <template #published-header="{ column }">
+               <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
+                  <span class="text-start">{{ column.columnDef.header }}</span>
+               </UButton>
+            </template>
+            <template #published-cell="{ row }">
+               <div v-if="row.original.published">{{ $formatDateTime(row.original.published) }}</div>
+               <div v-else class="italic">N/A</div>
+            </template>
+            <template #title-cell="{ row }">
+               <div v-if="row.original.title">{{ row.original.title }}</div>
+               <div v-else class="italic">Undefined</div>
+            </template>
+            <template #actions-cell="{ row }">
+               <div  class="column gap-2">
+                  <UButton label="Edit Work" color="secondary" size="sm" :to="`/admin/etd/${row.original.id}`"/>
+                  <AuditsModal :workID="row.original.id" :workTitle="row.original.title"/>
+                  <UButton v-if="row.original.author.computeID" :label="`Become User ${row.original.author.computeID}`" color="secondary"
+                     size="sm" @click="admin.becomeUser(row.original.author.computeID)"
+                  />
+                  <a v-if="row.original.published" class="row-center gap-2" target="_blank" aria-describedby="new-window"
+                     :href="`./public_view/${row.original.id}`">
+                     <div>Public View</div>
+                     <UIcon name="i-lucide-external-link" class="size-5"/>
+                  </a>
+               </div>
+            </template>
+         </UTable>
+      </div>
    </div>
 
     <UModal v-model:open="editMime" :modal="true" :dismissible="false" :close="false" title="Supported Mime Types" @leave="editMime=false">
@@ -143,8 +140,8 @@
 import { computed, ref, onMounted } from 'vue'
 import { useAdminStore } from "@/stores/admin"
 import { useSystemStore } from "@/stores/system"
-import AuditsPanel from '@/components/AuditsPanel.vue'
 import WaitSpinner from '@/components/WaitSpinner.vue'
+import AuditsModal from '@/components/AuditsModal.vue'
 
 const admin = useAdminStore()
 const system = useSystemStore()
@@ -216,7 +213,7 @@ const perPageChanged = (() => {
    pageChanged()
 })
 const pageChanged = (() => {
-   searchToQueryParams()
+   admin.search()
 })
 const sortIcon = ((column) => {
    const isSorted = column.getIsSorted()
