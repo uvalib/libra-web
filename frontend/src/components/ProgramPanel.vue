@@ -37,14 +37,14 @@
          </template>
       </dl>
       <div class="error" v-if="dateError">{{ dateError }}</div>
-      <AuditsPanel :workID="etdRepo.work.id"/>
+      <AuditsModal :workID="etdRepo.work.id"/>
    </div>
 </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import AuditsPanel from '@/components/AuditsPanel.vue'
+import AuditsModal from '@/components/AuditsModal.vue'
 import { useSystemStore } from "@/stores/system"
 import { useETDStore } from "@/stores/etd"
 import Select from 'primevue/select'
