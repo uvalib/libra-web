@@ -1,78 +1,67 @@
 <template>
    <WaitSpinner v-if="etdRepo.fileChange" :overlay="true" message="<div>Please wait...</div><p>File operation is in progress</p>" />
-   <Panel header="Files" toggleable pt:title:id="files-panel" pt:contentContainer:aria-labelledby="files-panel">
-      <template #icons>
-         <span v-if="etdRepo.hasFiles" class="complete">
-            <i class="pi pi-check-circle"></i>
-            <span>Complete</span>
-         </span>
-         <span v-else class="incomplete">
-            <i class="pi pi-exclamation-circle"></i>
-            <span>Incomplete</span>
-         </span>
+   <UAccordion :items="[{label: 'Files', value: 'files'}]" defaultValue="files">
+      <template #trailing="{ open }">
+         <div class="row-right gap-4">
+            <CompleteIndicator :complete="etdRepo.hasFiles" />
+            <UIcon name="i-lucide-chevron-down" class="size-5 transition-transform duration-200" :class="{ 'rotate-180': open }" />
+         </div>
       </template>
+      <template #body="{ }">
+         <div class="column gap-4">
+            <div class="column gap-4" v-if="etdRepo.work.files.length > 0">
+               <div v-for="(file) in etdRepo.work.files" class="p-4 column gap-4 border border-brand-grey-100 rounded-md">
+                  <div class="column gap-1">
+                     <div>{{ file.name }}</div>
+                     <div>Uploaded on {{ $formatDateTime(file.createdAt) }}</div>
+                  </div>
 
-      <div class="files">
-         <div class="section" v-if="etdRepo.work.files.length > 0">
-            <div class="uploaded">
-               <Card v-for="(file) in etdRepo.work.files">
-                  <template #title>{{ file.name }}</template>
-                  <template #subtitle>Uploaded on {{ $formatDateTime(file.createdAt) }}</template>
-                  <template #footer>
-                     <div class="acts" v-if="rename != file.name">
-                        <Button size="small" icon="pi pi-times" label="Delete" severity="danger" @click="deleteFileClicked(file.name)"/>
-                        <Button size="small" icon="pi pi-cloud-download"  label="Download" severity="secondary"
-                           @click="etdRepo.downloadFile(file.name)" :loading="etdRepo.downloading == file.name"
-                        />
-                        <Button size="small" icon="pi pi-file-edit" label="Rename" severity="secondary" @click="renameClicked(file.name)"/>
-                        <!-- <Button v-if="user.isAdmin" size="small" icon="pi pi-refresh" label="Replace" severity="secondary" @click="replaceClicked(file.name)"/> -->
-                        <FileUpload  v-if="user.isAdmin"  ref="replace" name="replacment" chooseLabel="Replace" chooseIcon="pi pi-refresh"
-                           :chooseButtonProps="{
-                              severity: 'secondary',
-                              size: 'small'
-                           }"
-                           :customUpload="true" mode="basic"
-                           @select="replaceClicked(file.name)"
-                           @uploader="startReplacementUpload($event)"
-                           :withCredentials="true" :auto="true"
-                           :showUploadButton="false" :showCancelButton="false"
-                           :accept="fileTypesAccepted"
-                        />
-                     </div>
-                     <div class="rename" v-else>
-                        <span class="rename-entry">
-                           <InputText v-model="newName" placeholder="New Name" autofocus @keyup.enter="doRename()" v-keyfilter="/([0-9])|([a-z])|([A-Z])|_|-/"/>
-                           <span v-if="newNameExt">.{{ newNameExt }}</span>
-                        </span>
-                        <Button size="small" icon="pi pi-times" rounded severity="secondary" aria-label="cancel" @click="rename=false"/>
-                        <Button size="small" icon="pi pi-check" rounded severity="secondary" aria-label="rename" @click="doRename()" :disabled="newName.length < 3"/>
-                     </div>  
-                  </template>
-               </Card>
+                  <div class="row-wrap gap-2" v-if="rename != file.name">
+                     <UButton icon="i-lucide-circle-x" label="Delete" color="error" @click="deleteFileClicked(file.name)"/>
+                     <UButton icon="i-lucide-cloud-download" label="Download" color="secondary"
+                        @click="etdRepo.downloadFile(file.name)" :loading="etdRepo.downloading == file.name"
+                     />
+                     <UButton icon="i-lucide-file-edit" label="Rename" color="secondary" @click="renameClicked(file.name)"/>
+                     <FileUpload  v-if="user.isAdmin"  ref="replace" name="replacment" chooseLabel="Replace" chooseIcon="pi pi-refresh"
+                        :chooseButtonProps="{
+                           severity: 'secondary',
+                           size: 'small'
+                        }"
+                        :customUpload="true" mode="basic"
+                        @select="replaceClicked(file.name)"
+                        @uploader="startReplacementUpload($event)"
+                        :withCredentials="true" :auto="true"
+                        :showUploadButton="false" :showCancelButton="false"
+                        :accept="fileTypesAccepted"
+                     />
+                  </div>
+                  <div class="row-wrap gap-2 items-center" v-else>
+                     <UInput v-model="newName" placeholder="New Name" class="flex-1" autofocus @keyup.enter="doRename()" @beforeinput="filterNameChars"/>
+                     <span v-if="newNameExt">.{{ newNameExt }}</span>
+                     <UButton icon="i-lucide-trash" class="rounded-full" color="secondary" aria-label="cancel" @click="rename=false"/>
+                     <UButton icon="i-lucide-check" class="rounded-full" color="secondary" aria-label="rename" @click="doRename()" :disabled="newName.length < 3"/>
+                  </div>  
+               </div>
+            </div>
+
+            <div class="column gap-4">
+               <label class="libra-form-label">
+                  <FileUpload name="file" chooseLabel="Add a file"
+                     :customUpload="true" mode="basic"
+                     @uploader="startUpload($event)"
+                     :withCredentials="true" :auto="true"
+                     :showUploadButton="false" :showCancelButton="false"
+                     :accept="fileTypesAccepted"
+                  />
+               </label>
             </div>
          </div>
-
-         <div class="section">
-            <label class="libra-form-label">
-               <FileUpload name="file" chooseLabel="Add a file"
-                  :customUpload="true" mode="basic"
-                  @uploader="startUpload($event)"
-                  :withCredentials="true" :auto="true"
-                  :showUploadButton="false" :showCancelButton="false"
-                  :accept="fileTypesAccepted"
-               />
-            </label>
-         </div>
-      </div>
-   </Panel>
+      </template>
+   </UAccordion>
 </template>
 
 <script setup>
 import FileUpload from 'primevue/fileupload'
-import Panel from 'primevue/panel'
-import Card from 'primevue/card'
-import InputText from 'primevue/inputtext'
-import Dialog from 'primevue/dialog'
 import { useETDStore } from "@/stores/etd"
 import { useUserStore } from "@/stores/user"
 import { useSystemStore } from "@/stores/system"
@@ -89,6 +78,12 @@ const rename = ref("")
 const newName = ref("")
 const newNameExt = ref("")
 const replaceFile = ref("")
+
+const filterNameChars = (e) => {
+   if (e.data && !/^[A-Za-z0-9_-]+$/.test(e.data)) {
+      e.preventDefault()
+   }
+}
 
 const fileTypesAccepted = computed( () => {
    if (!user.isAdmin) {
