@@ -13,7 +13,7 @@
       <div class="text-2xl">Sorry, a system error has occurred!</div>
       <div>{{ etdRepo.error }}</div>
    </div>
-   <div v-else class="column gap-4 mt-4 bg-white pb-6">
+   <div v-else class="column gap-4 mt-4 bg-white pb-4">
       <UAccordion :items="[{label: 'Metadata', value: 'metadata'}]" defaultValue="metadata">
          <template #trailing="{ open }">
             <div class="row-right gap-4">
@@ -65,8 +65,9 @@
       <VisibilityPanel :error="errors.visibility" @change="formChanged"/>
       
    </div>
-   <div v-if="!etdRepo.error && !etdRepo.working" 
-      class="w-full fixed left-0 bottom-0 bg-brand-grey-200/90 p-2 flex flex-row flex-wrap justify-between items-center gap-2 border-t" 
+   <div v-if="!etdRepo.error && !etdRepo.working" class="mx-[calc(50%-50vw)] w-screen sticky left-0 
+      bottom-0 bg-brand-grey-200/90 p-2 flex flex-row flex-wrap justify-between items-center gap-2 
+      border border-brand-grey rounded-t-md" 
    >
       <span class="row-wrap gap-2">
          <template v-if="user.isAdmin">
