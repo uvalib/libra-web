@@ -1,53 +1,48 @@
 <template>
-   <Fieldset class="advisors" pt:contentContainer:aria-labelledby="">
-      <template #legend>
-         <span class="legend">Advisors</span><span class="required" v-if="user.isAdmin==false"><span class="star">*</span>(required)</span>
+   <UCard variant="subtle">
+      <template #title>
+         <span>Advisors</span>
+         <span v-if="user.isAdmin == false">*<span class="ml-1.5 font-normal text-brand-grey-A">(required)</span></span>
       </template>
-      <div class="error" v-if="etdRepo.work.advisors.length == 0 && user.isAdmin==false">
-         At least one advisor is required
-      </div>
-      <div v-for="(item, index) in etdRepo.work.advisors" class="advisor">
-         <div v-if="index==0" class="note">Lookup@ a UVA Computing ID to automatically fill the remaining fields for an advisor.</div>
-         <div class="id-field">
-            <label :for="`work.advisors[${index}].computeID`">Computing ID</label>
-            <div class="control-group">
-               <InputText type="text" v-model="advisorLookup[index]" :name="`work.advisors[${index}].computeID`" :id="`work.advisors[${index}].computeID`"/>
-               <Button class="check" label="Lookup Advisor"  severity="secondary" @click="checkAdvisorID(index)"/>
-               <Button v-if="etdRepo.work.advisors.length > 1 || user.isAdmin" class="remove" severity="danger" :label="removeAdvisorLabel(index)" @click="removeAdvisor(index)"/>
+      <div class="column gap-4">
+         <div class="text-brand-red-A" v-if="etdRepo.work.advisors.length == 0 && user.isAdmin==false">
+            At least one advisor is required
+         </div>
+         <div v-for="(item, index) in etdRepo.work.advisors" class="column gap-4">
+            <div v-if="index==0" class="italic">Lookup a UVA Computing ID to automatically fill the remaining fields for an advisor.</div>
+            <div class="row-between gap-4 w-full items-end">
+               <div class="column gap-2">
+                  <label class="font-bold" :for="`work.advisors[${index}].computeID`">Computing ID</label>
+                  <UFieldGroup class="items-center w-fit">
+                     <UInput v-model="advisorLookup[index]" :name="`work.advisors[${index}].computeID`" :id="`work.advisors[${index}].computeID`"/>
+                     <UButton label="Lookup Advisor"  color="secondary" @click="checkAdvisorID(index)"/>
+                  </UFieldGroup>
+               </div>
+               <UButton v-if="etdRepo.work.advisors.length > 1 || user.isAdmin" color="error" :label="removeAdvisorLabel(index)" @click="removeAdvisor(index)"/>
+            </div>
+            <Message v-if="etdRepo.work.advisors[index].msg" severity="error" size="small" variant="simple">{{ etdRepo.work.advisors[index].msg }}</Message>
+            <div class="row-between gap-4">
+               <LabeledInput label="First Name" :name="`work.advisors[${index}].firstName`" :required="true" v-model="item.firstName"
+                  @change="emit('change')" :error="firstNameError(index)" class="flex-1"/> 
+               <LabeledInput label="Last Name" :name="`work.advisors[${index}].lastName`" :required="true" v-model="item.lastName" 
+                  @change="emit('change')" :error="lastNameError(index)" class="flex-1"/>   
+            </div>
+            <div class="row-between gap-4">
+               <LabeledInput label="Department" :name="`work.advisors[${index}].department`" v-model="item.department" class="flex-1"/>   
+               <LabeledInput label="Institution" :name="`work.advisors[${index}].institution`" v-model="item.institution" class="flex-1"/>   
             </div>
          </div>
-         <Message v-if="etdRepo.work.advisors[index].msg" severity="error" size="small" variant="simple">{{ etdRepo.work.advisors[index].msg }}</Message>
-         <div class="two-col">
-            <div class="field" >
-               <LabeledInput label="First Name" :name="`work.advisors[${index}].firstName`" :required="true" v-model="item.firstName"/>
-               <Message v-if="firstNameError(index)" severity="error" size="small" variant="simple">{{ firstNameError(index) }}</Message>
-            </div>
-            <div class="field" >
-               <LabeledInput label="Last Name" :name="`work.advisors[${index}].lastName`" :required="true" v-model="item.lastName"/>
-               <Message v-if="lastNameError(index)" severity="error" size="small" variant="simple">{{ lastNameError(index) }}</Message>
-            </div>
-         </div>
-         <div class="two-col">
-            <div class="field" >
-               <LabeledInput label="Department" :name="`work.advisors[${index}].department`" v-model="item.department"/>
-            </div>
-            <div class="field" >
-               <LabeledInput label="Institution" :name="`work.advisors[${index}].institution`" v-model="item.institution"/>
-            </div>
+         <div class="row-right">
+            <UButton label="Add Advisor" @click="addAdvisor" :disabled="addAdvisorDisabled"/>
          </div>
       </div>
-      <div class="acts">
-         <Button label="Add Advisor" @click="addAdvisor" :disabled="addAdvisorDisabled"/>
-      </div>
-   </Fieldset>
+   </UCard>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import Fieldset from 'primevue/fieldset'
 import LabeledInput from '@/components/editform/LabeledInput.vue'
 import Message from 'primevue/message'
-import InputText from 'primevue/inputtext'
 import { useETDStore } from "@/stores/etd"
 import { useUserStore } from "@/stores/user"
 import axios from 'axios'
@@ -70,13 +65,13 @@ const firstNameError = ( (idx) => {
    if (props.errors[idx]) {
       return props.errors[idx].firstName
    }
-   return ""
+   return null
 })
 const lastNameError = ( (idx) => {
    if (props.errors[idx]) {
       return props.errors[idx].lastName
    }
-   return ""
+   return null
 })
 
 onMounted( async () => {
@@ -143,50 +138,4 @@ const checkAdvisorID = ((idx) => {
 </script>
 
 <style lang="scss" scoped>
-@media only screen and (min-width: 768px) {
-   .remove {
-      margin-left: auto;
-   }
-}
-@media only screen and (max-width: 768px) {
-   .control-group {
-      button, input {
-         flex-grow: 1;
-      }
-   }
-}
-.acts {
-   text-align: right;
-}
-.error {
-   color: $uva-red-A;
-}
-.advisors {
-   .legend {
-      font-weight: bold;
-   }
-   .advisor {
-      border-bottom: 1px solid $uva-grey-100;
-      padding: 10px 0 20px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      .note {
-         font-style: italic;
-         border-bottom: 1px solid $uva-grey-100;
-         padding-bottom: 10px;
-         margin-bottom: 10px;
-      }
-      .id-field {
-         display: flex;
-         gap: 5px;
-         flex-direction: column;
-         .control-group {
-            display: flex;
-            flex-flow: row wrap;
-            gap: 10px;
-         }
-      }
-   }
-}
 </style>

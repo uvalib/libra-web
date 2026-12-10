@@ -1,51 +1,45 @@
 <template>
-   <div class="edit">
-      <div class="work-head">
-         <h1>
-            <span>Libra ETD Work</span>
-            <span v-if="etdRepo.isDraft && !etdRepo.error" class="draft">DRAFT</span>
-         </h1>
-         <div v-if="!etdRepo.error" class="help">
-            View <a target="_blank" aria-describedby="new-window" href="https://www.library.virginia.edu/libra/etds/etds-checklist">ETD Submission Checklist</a> for help.
-         </div>
+   <div class="colum gap-2">
+      <div class="row-between items-center">
+         <h1>Libra ETD Work</h1>
+         <span v-if="etdRepo.isDraft && !etdRepo.error" class="bg-brand-blue-alt-400 p-2 border rounded-md">DRAFT</span>
       </div>
-      <WaitSpinner v-if="etdRepo.working" :overlay="true" message="<div>Please wait...</div><p>Loading Work</p>" />
-      <div v-else-if="etdRepo.error" class="error">
-         <h2>Sorry, a system error has occurred!</h2>
-         <div>{{ etdRepo.error }}</div>
+      <div v-if="!etdRepo.error" class="help">
+         View <a target="_blank" aria-describedby="new-window" href="https://www.library.virginia.edu/libra/etds/etds-checklist">ETD Submission Checklist</a> for help.
       </div>
-      <div v-else class="sections">
-         <Panel header="Metadata" toggleable pt:title:id="metadata-panel" pt:contentContainer:aria-labelledby="metadata-panel">
+   </div>
+   <WaitSpinner v-if="etdRepo.working" :overlay="true" message="<div>Please wait...</div><p>Loading Work</p>" />
+   <div v-else-if="etdRepo.error" class="text-center pt-10">
+      <div class="text-2xl">Sorry, a system error has occurred!</div>
+      <div>{{ etdRepo.error }}</div>
+   </div>
+   <div v-else class="column gap-4 mt-4 bg-white pb-6">
+      <UAccordion :items="[{label: 'Metadata', value: 'metadata'}]" defaultValue="metadata">
+         <template #trailing="{ open }">
+            <div class="row-right gap-4">
+               <CompleteIndicator :complete="metadataComplete" />
+               <UIcon name="i-lucide-chevron-down" class="size-5 transition-transform duration-200" :class="{ 'rotate-180': open }" />
+            </div>
+         </template>
+         <template #body="{ }">
             <ProgramPanel :admin="user.isAdmin" @changed="formChanged"/>
-            <div class="fields">
-               <div class="field" >
-                  <LabeledInput label="Title" name="work.title" :required="true" @change="formChanged"
-                     v-model="etdRepo.work.title" :readonly="etdRepo.source == 'sis' && user.isAdmin == false"
-                  />
-                  <Message v-if="errors.title" severity="error" size="small" variant="simple">{{ errors.title }}</Message>
-               </div>
-               <Fieldset legend="Author">
-                  <div class="two-col">
-                     <div class="field" >
-                        <LabeledInput label="First Name" name="work.author.firstName" :required="true" v-model="etdRepo.work.author.firstName" @change="formChanged"/>
-                        <Message v-if="errors.firstName" severity="error" size="small" variant="simple">{{ errors.firstName }}</Message>
-                     </div>
-                     <div class="field" >
-                        <LabeledInput label="Last Name" name="work.author.lastName" :required="true" v-model="etdRepo.work.author.lastName" @change="formChanged"/>
-                        <Message v-if="errors.lastName" severity="error" size="small" variant="simple">{{ errors.lastName }}</Message>
-                     </div>
+             <div class="mt-4 column gap-4">
+               <LabeledInput label="Title" name="work.title" :required="true" @change="formChanged" :error="errors.title"
+                  v-model="etdRepo.work.title" :readonly="etdRepo.source == 'sis' && user.isAdmin == false"
+               />
+               <UCard title="Author" variant="subtle">
+                  <div class="row-wrap  gap-4">
+                     <LabeledInput label="First Name" name="work.author.firstName" :required="true" v-model="etdRepo.work.author.firstName"
+                        @change="formChanged" :error="errors.firstName" class="flex-1"/>   
+                     <LabeledInput label="Last Name" name="work.author.lastName" :required="true" v-model="etdRepo.work.author.lastName" 
+                        @change="formChanged" :error="errors.lastName" class="flex-1"/>  
                   </div>
-               </Fieldset>
-
-               <AdvisorsPanel :errors="errors.advisors" @change="formChanged" /> 
-
-               <div class="field" >
-                  <LabeledInput label="Abstract" name="work.abstract" :required="true" v-model="etdRepo.work.abstract" type="textarea" @change="formChanged"/>
-                  <Message v-if="errors.abstract" severity="error" size="small" variant="simple">{{ errors.abstract}}</Message>
-               </div>
-
+               </UCard>
+               <AdvisorsPanel :errors="errors.advisors" @change="formChanged" />  
+               <LabeledInput label="Abstract" name="work.abstract" :required="true" v-model="etdRepo.work.abstract" type="textarea" 
+                  @change="formChanged" :error="errors.abstract"/>
                <RepeatField title="Keywords" label="Keyword" name="keyword" @change="formChanged" help="Add one keyword or keyword phrase per line." v-model="etdRepo.work.keywords" />
-               <LabeledInput label="Language" name="work.language" v-model="etdRepo.work.language" type="select" :options="system.languages" @change="formChanged"/>
+               <LabeledInput label="Language" name="work.language" v-model="etdRepo.work.language" type="selectMenu" :options="system.languages" @change="formChanged"/>
                <RepeatField title="Related Links" label="Link" @change="formChanged" name="related"
                   help="A link to a website or other specific content (audio, video, PDF document) related to the work. Add one link per line."
                   v-model="etdRepo.work.relatedURLs"
@@ -53,47 +47,37 @@
                <RepeatField title="Sponsoring Agencies" label="Agency" name="agency" @change="formChanged" v-model="etdRepo.work.sponsors" help="Add one agency per line."/>
                <LabeledInput label="Notes" name="work.notes" v-model="etdRepo.work.notes" type="textarea" @change="formChanged"/>
                <LabeledInput v-if="user.isAdmin" label="Admin Notes" name="work.adminNotes" v-model="etdRepo.work.adminNotes" type="textarea" @change="formChanged"/>
-               <div class="field" >
-                  <LabeledInput label="Rights" name="licenseID" :required="true" v-model="etdRepo.licenseID" type="select" :options="licenses" @change="formChanged"/>
-                  <Message v-if="errors.licenseID" severity="error" size="small" variant="simple">{{ errors.licenseID }}</Message>
-                  <div class="note">
+               <div class="column gap-2">
+                  <LabeledInput label="Rights" name="licenseID" :required="true" v-model="etdRepo.licenseID" type="select" 
+                     :options="licenses" @change="formChanged" :error="errors.licenseID"/>
+                  <div class="italic">
                      Libra lets you choose an open license when you post your work, and will prominently display the
                      license you choose as part of the record for your work. See
                      <a href="https://creativecommons.org/share-your-work" target="_blank" aria-describedby="new-window">Choose a Creative Commons License</a>
                      for option details.
                   </div>
                </div>
-            </div>
-            <template #icons>
-               <span v-if="metadataComplete" class="complete">
-                  <i class="pi pi-check-circle"></i>
-                  <span>Complete</span>
-               </span>
-               <span v-else class="incomplete">
-                  <i class="pi pi-exclamation-circle"></i>
-                  <span>Incomplete</span>
-               </span>
-            </template>
-         </Panel>
-         
-         <FilesPanel />
-         <VisibilityPanel :error="errors.visibility" @change="formChanged"/>
-         
-      </div>
-      <div class="toolbar" v-if="!etdRepo.error && !etdRepo.working">
-         <span class="group">
-            <template v-if="user.isAdmin">
-               <Button :disabled="!etdRepo.publishedAt" label="Unpublish" severity="danger" @click="unpublishClicked" />
-               <Button :disabled="etdRepo.publishedAt" label="Delete" severity="danger" @click="deleteClicked" />
-            </template>
-            <Button label="Exit" severity="secondary" @click="exitClicked" />
-         </span>
-         <Message v-if="saveMessage" severity="success" variant="simple" size="large" :life="2000" @life-end="saveMessage=''">{{ saveMessage }}</Message>
-         <span v-else class="last-saved">Last saved at {{ $formatDateTime(etdRepo.modifiedAt) }}</span>
-         <span class="group">
-            <Button :disabled="previewDisabled"  severity="success" @click="previewClicked" label="Review and submit" />
-         </span>
-      </div>
+             </div>
+         </template>
+      </UAccordion>
+      
+      <FilesPanel />
+      <VisibilityPanel :error="errors.visibility" @change="formChanged"/>
+      
+   </div>
+   <div v-if="!etdRepo.error && !etdRepo.working" 
+      class="w-full fixed left-0 bottom-0 bg-brand-grey-200/90 p-2 flex flex-row flex-wrap justify-between items-center gap-2 border-t" 
+   >
+      <span class="row-wrap gap-2">
+         <template v-if="user.isAdmin">
+            <UButton :disabled="!etdRepo.isPublished" label="Unpublish" color="error" @click="unpublishClicked" />
+            <UButton :disabled="etdRepo.isPublished" label="Delete" color="error" @click="deleteClicked" />
+         </template>
+         <UButton label="Exit" color="secondary" @click="exitClicked" />
+      </span>
+      <span v-if="saveMessage" class="text-brand-green-B text-lg">{{ saveMessage }}</span>
+      <span v-else>Last saved at {{ $formatDateTime(etdRepo.modifiedAt) }}</span>
+      <UButton :disabled="previewDisabled"  color="success" @click="previewClicked" label="Review and submit" />
    </div>
 </template>
 
@@ -103,9 +87,6 @@ import { useSystemStore } from "@/stores/system"
 import { useUserStore } from "@/stores/user"
 import { useETDStore } from "@/stores/etd"
 import { useAdminStore } from "@/stores/admin"
-import Panel from 'primevue/panel'
-import Message from 'primevue/message'
-import Fieldset from 'primevue/fieldset'
 import { useConfirm } from "primevue/useconfirm"
 import { useRouter, useRoute, onBeforeRouteLeave } from 'vue-router'
 import { useIntervalFn } from '@vueuse/core'
@@ -116,6 +97,7 @@ import RepeatField from '@/components/editform/RepeatField.vue'
 import FilesPanel from '@/components/editform/FilesPanel.vue'
 import VisibilityPanel from '@/components/editform/VisibilityPanel.vue'
 import AdvisorsPanel from '@/components/editform/AdvisorsPanel.vue'
+import CompleteIndicator from '@/components/CompleteIndicator.vue'
 
 const confirm = useConfirm()
 const router = useRouter()
@@ -132,12 +114,12 @@ const saveMessage = ref("")
 const changedWhileSaving = ref(false)
 
 const errors = ref({
-   title: "",
-   firstName: "",
-   lastName: "",
-   abstract: "",
-   licenseID: "",
-   visibility: "",
+   title: null,
+   firstName: null,
+   lastName: null,
+   abstract: null,
+   licenseID: null,
+   visibility: null,
    advisors: [] // array will contain { lastName: "", firstName: "" } for each adcisor
 })
 
@@ -150,7 +132,7 @@ useIntervalFn(() => {
    }
 }, 1000)
 
-const formChanged = (() =>{
+const formChanged = (() => {
    if ( saveMessage.value != "") {
       changedWhileSaving.value = true
    }
@@ -188,22 +170,23 @@ const licenses = computed( () => {
 
 const validate = (() => {
    metadataComplete.value = true
-   errors.value.firstName = ""
+   errors.value.firstName = null
    if ( etdRepo.work.author.firstName == "" ) {
       metadataComplete.value = false
       errors.value.firstName = "First name is required"
    } 
-   errors.value.lastName = ""
+   errors.value.lastName = null
    if ( etdRepo.work.author.lastName == "" ) {
       metadataComplete.value = false
       errors.value.lastName = "Last name is required"
    }
-   errors.value.title = ""
+   errors.value.title = null
    if ( etdRepo.work.title == "" ) {
       metadataComplete.value = false
       errors.value.title = "Title is required"
    } 
 
+   // FIXME
    errors.value.advisors = []
    if ( etdRepo.work.advisors.length == 0) {
       if ( user.isAdmin == false ) {
@@ -225,20 +208,20 @@ const validate = (() => {
       })
    }
 
-   errors.value.abstract = ""
+   errors.value.abstract = null
    if ( etdRepo.work.abstract == "" ) {
       metadataComplete.value = false
       errors.value.abstract = "Abstract is required"
    }
 
    let licID = parseInt(etdRepo.licenseID)
-   errors.value.licenseID = ""
+   errors.value.licenseID = null
    if ( licID == 0 ) {
       metadataComplete.value = false
       errors.value.licenseID = "Rights are required"
    }
 
-   errors.value.visibility = ""
+   errors.value.visibility = null
    if ( !etdRepo.visibility || etdRepo.visibility == "") {
       errors.value.visibility = "Visibility is required"
    }
@@ -296,6 +279,7 @@ const saveChanges = ( async () => {
       } 
       changedWhileSaving.value = false
       validate()
+      setTimeout( () =>  saveMessage.value = "", 2000)
    } else {
       return
    }
@@ -303,95 +287,4 @@ const saveChanges = ( async () => {
 </script>
 
 <style lang="scss" scoped>
-@media only screen and (min-width: 768px) {
-   .help {
-      margin: 0 5% 20px 5%;
-   }
-   .sections, h1 {
-      margin-left: 5%;
-      margin-right: 5%;
-      gap: 25px;
-   }
-}
-@media only screen and (max-width: 768px) {
-    h1, .help {
-      margin: 15px;
-   }
-   .sections {
-      margin-left: 2px;
-      margin-right: 2px;
-      gap: 15px;
-   }
-}
-div.error {
-   padding: 25px;
-   min-height: 300px;
-   text-align: center;
-   width: 50%;
-   margin: 0 auto;
-   h2 {
-      text-align: center;
-      margin-top: 10px;
-   }
-
-}
-.edit {
-   text-align: left;
-   position: relative;
-
-   h1 {
-      display: flex;
-      flex-flow: row nowrap;
-      justify-content: space-between;
-      align-items: center;
-      .draft {
-         font-size: 0.95rem;
-         padding: 0.5rem 0.75rem;
-         border-radius: 0.3rem;
-         border: 1px solid $uva-grey-100;
-         background: $uva-grey-200;
-      }
-   }
-
-   .sections {
-      display: flex;
-      flex-direction: column;
-
-      .fields {
-         display: flex;
-         flex-direction: column;
-         gap: 15px;
-         .field {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-         }
-      }
-      .note {
-         font-style: italic;
-         color: $uva-grey-A;
-         margin-top: 0;
-      }
-   }
-
-   .toolbar {
-      background: $uva-grey-200;
-      border-top: 1px solid $uva-grey;
-      padding: 10px;
-      margin-top: 50px;
-      position: sticky;
-      bottom: 0;
-      display: flex;
-      flex-flow: row wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      .group {
-         display: flex;
-         flex-flow: row wrap;
-         gap: 10px;
-         justify-content: flex-start;
-      }
-   }
-}
 </style>

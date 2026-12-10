@@ -46,7 +46,7 @@ export default defineConfig({
                   {
                      color: "neutral",
                      variant: "outline",
-                     class: "hover:bg-brand-blue-alt-300 border-brand-grey-100! focus:outline-offset-2 disabled:bg-brand-grey-200 disabled:text-brand-grey",
+                     class: "bg-brand-grey-300 hover:bg-brand-grey-200 ring-brand-grey-100 focus:outline-offset-2 disabled:bg-brand-grey-200 disabled:text-brand-grey",
                   },
                   {
                      color: "neutral",
@@ -58,7 +58,19 @@ export default defineConfig({
             card: {
                slots: {
                   body: 'h-full',
-                  header: 'sm:px-2 px-2 py-2 bg-brand-grey-200',
+                  header: 'sm:px-2 px-2 py-2',
+               },
+               variants: {
+                  variant: {
+                     outline: {
+                        header: 'bg-brand-grey-200'
+                     },
+                     subtle: {
+                        root: 'rounded-sm',
+                        header: 'bg-brand-grey-300',
+                        body: 'bg-white',
+                     },
+                  }
                }
             },
             checkbox: {
@@ -82,6 +94,25 @@ export default defineConfig({
             },
             fieldGroup: {
                base: 'w-full',
+            },
+            formField: {
+               base: 'w-full',
+               slots: { 
+                  label: 'font-bold' 
+               },
+               variants: {
+                  size: {
+                     sm: {
+                        root: 'text-sm'
+                     },
+                     md: {
+                        root: 'text-md'
+                     },
+                     lg: {
+                        root: 'text-lg'
+                     },
+                  }
+               }
             },
             header: {
                slots: {

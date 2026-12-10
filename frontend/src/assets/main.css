@@ -73,7 +73,7 @@
 
   --ui-primary: var( --color-brand-blue-100 );
   --ui-secondary: var(--color-brand-grey-200);
-  --ui-success: var(--color-brand-green-dark);
+  --ui-success: var(--color-brand-green-B);
   --ui-error: var(--color-brand-red-A);
 
   --ui-text-dimmed: var(--color-brand-grey);
@@ -110,7 +110,7 @@
     @apply flex flex-row flex-nowrap justify-center items-center;
 }
 .row-between {
-    @apply flex flex-row flex-nowrap justify-between;
+    @apply flex flex-row flex-wrap justify-between;
 }
 .column {
     @apply flex flex-col;
@@ -174,43 +174,5 @@
 
 .p-select-label {
    white-space: break-spaces !important;
-}
-
-.complete {
-   color: var(--color-brand-green-A);
-   border: 1px solid var(--color-brand-grey-50);
-   padding: 8px;
-   border-radius: 20px;
-   background: white;
-   display: inline-flex;
-   gap: 5px;
-   span {
-      color: var(--color-brand-grey-B);
-      font-size: 0.9em;
-   }
-}
-.incomplete {
-   color: var(--color-brand-red-A);
-   border: 1px solid var(--color-brand-grey-50);
-   padding: 8px;
-   border-radius: 20px;
-   background: white;
-   display: inline-flex;
-   gap: 5px;
-   span {
-      color: var(--color-brand-grey-B);
-      font-size: 0.9em;
-   }
-}
-
-.two-col {
-   display: flex;
-   flex-flow: row wrap;
-   justify-content: space-between;
-   align-items: flex-start;
-   gap: 25px;
-   .field {
-      flex-grow: 1;
-   }
 }
 

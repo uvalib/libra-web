@@ -25,6 +25,9 @@ export const useETDStore = defineStore('etd', {
       publishedAt: null,
    }),
    getters: {
+      isPublished: state => {
+         return state.publishedAt != null
+      },
       hasKeywords: state => {
          return ( state.work && state.work.keywords.length > 0 )
       },

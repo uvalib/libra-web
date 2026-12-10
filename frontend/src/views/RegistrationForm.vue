@@ -23,10 +23,9 @@
       
                <div class="text-brand-red-B italic w-full border border-brand-red p-2 bg-brand-red-100 rounded-sm" v-for="err in userErrors">{{ err }}</div>
                <div class="row-wrap gap-4">
-                  <div v-for="u in users" class="bg-brand-grey-300 row-left items-center gap-2 border border-brand-grey-100 rounded-full pl-2 pr-1 py-1">
-                     <div class="text-sm" @click="removeUser(u.computeID)">{{ u.computeID }} - {{ u.lastName }}, {{ u.firstName }}</div>
-                     <UButton icon="i-lucide-x" color="error" class="rounded-full" size="sm" :aria-label="`remove ${u.computeID}`" @click="removeUser(u.computeID)"/>
-                  </div>
+                  <UButton v-for="u in users" :label="`${u.computeID} - ${u.lastName}, ${u.firstName}`" 
+                     class="rounded-full" variant="outline" color="neutral" @click="removeUser(u.computeID)"
+                     trailing-icon="i-lucide-circle-x" :ui="{ trailingIcon: 'text-white bg-red-700 rounded-full' }"/>
                </div>
             </div>
          </UCard>

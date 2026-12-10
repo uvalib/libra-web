@@ -1,5 +1,5 @@
 <template>
-<div class="work-overview">
+<div class="flex flex-row flex-wrap justify-between gap-4 items-start">
    <dl>
       <dt>Institution:</dt>
       <dd>{{ etdRepo.work.author.institution  }}</dd>
@@ -7,36 +7,34 @@
       <dt id="admin-program">Program:</dt>
       <dd v-if="props.admin == false">{{ etdRepo.work.program  }}</dd>
       <dd v-else>
-         <Select v-model="etdRepo.work.program" :options="programs" editable fluid
-            ariaLabelledby="admin-program" @update:modelValue="emit('changed')"/>
+         <USelectMenu v-model="etdRepo.work.program" :items="programs" create-item ariaLabelledby="admin-program" @update:modelValue="emit('changed')"/>
       </dd>
 
       <dt id="admin-degree">Degree:</dt>
       <dd v-if="props.admin == false">{{ etdRepo.work.degree }}</dd>
       <dd v-else>
-         <Select v-model="etdRepo.work.degree" :options="degrees" fluid
-            ariaLabelledby="admin-degree" @update:modelValue="emit('changed')"/>
+         <USelect v-model="etdRepo.work.degree" :items="degrees" ariaLabelledby="admin-degree" @update:modelValue="emit('changed')"/>
       </dd>
    </dl>
-   <div class="data-column">
+   <div class="column gap-2">
       <dl>
          <dt>Date Created:</dt>
          <dd>{{ $formatDate(etdRepo.createdAt) }}</dd>
 
          <template v-if="etdRepo.isDraft==false">
             <dt class="label">Date Published:</dt>
-            <dd v-if="editDate" class="pub-date">
-               <InputMask v-model="newDate" autofocus mask="9999-99-99" slotChar="yyyy-mm-dd" @keydown.enter="updateDate" />
-               <Button class="action" icon="pi pi-times" rounded severity="secondary" aria-label="cancel" size="small" @click="editDate=false" :disabled="etdRepo.saving"/>
-               <Button class="action" icon="pi pi-check" rounded severity="secondary" aria-label="rename" size="small" @click="updateDate" :loading="etdRepo.saving"/>
+            <dd v-if="editDate" class="row-right items-center gap-2">
+               <UInputDate v-model="newDate" locale="en-CA" :ui="{ segment: 'focus:bg-brand-blue-alt-300 group-hover:focus:bg-brand-blue-alt-300' }"/>
+               <UButton icon="i-lucide-x" color="secondary" aria-label="cancel" size="sm" @click="cancelDate" :disabled="etdRepo.saving"/>
+               <UButton icon="i-lucide-check" color="secondary" aria-label="rename" size="sm" @click="updateDate" :loading="etdRepo.saving"/>
             </dd>
-            <dd v-else class="pub-date">
+            <dd v-else class="row-right items-center gap-2">
                <span>{{ $formatDate(etdRepo.publishedAt) }}</span>
-               <Button v-if="props.admin" label="Edit" size="small" rounded icon="pi pi-pen-to-square" severity="secondary" @click="editDateClicked"/>
+               <UButton v-if="props.admin" label="Edit" size="xs" icon="i-lucide-edit" color="secondary" @click="editDateClicked"/>
             </dd>
          </template>
       </dl>
-      <div class="error" v-if="dateError">{{ dateError }}</div>
+      <div class="text-brand-red-A text-center" v-if="dateError">{{ dateError }}</div>
       <AuditsModal :workID="etdRepo.work.id"/>
    </div>
 </div>
@@ -47,11 +45,7 @@ import { computed, ref } from 'vue'
 import AuditsModal from '@/components/AuditsModal.vue'
 import { useSystemStore } from "@/stores/system"
 import { useETDStore } from "@/stores/etd"
-import Select from 'primevue/select'
-import InputMask from 'primevue/inputmask'
-import dayjs from 'dayjs'
-import customParseFormat from 'dayjs/plugin/customParseFormat';
-dayjs.extend(customParseFormat)
+import { parseDate, today, getLocalTimeZone } from '@internationalized/date'
 
 const system = useSystemStore()
 const etdRepo = useETDStore()
@@ -70,24 +64,22 @@ const props = defineProps({
 })
 
 const editDateClicked = (() => {
-   newDate.value = etdRepo.publishedAt
+   newDate.value = parseDate(etdRepo.publishedAt.slice(0, 10))
    editDate.value = true
 })
-const updateDate = ( async () => {
+const cancelDate = (() => {
    dateError.value = ""
-   var nd = new Date(newDate.value).getTime()
-   var now = new Date().getTime()
-   if ( nd > now ) {
+   editDate.value = false
+})
+const updateDate = ( async () => {
+   const nd = newDate.value
+   const curr = today( getLocalTimeZone() )
+   if (nd.compare(curr) > 0) {
       dateError.value = "Publication date cannot be in the future"
       return
    }
 
-   if ( dayjs( newDate.value, 'YYYY-MM-DD', true).isValid() == false ) {
-      dateError.value = `${newDate.value} is not a valid date`
-      return
-   }
-
-   await etdRepo.updatePublishedDate( newDate.value )
+   await etdRepo.updatePublishedDate( newDate.value.toString() )
    if ( system.showError == false ) {
       system.toastMessage("Updated", "The publication date has been updated")
       editDate.value = false
@@ -106,46 +98,21 @@ const degrees = computed( () =>{
 </script>
 
 <style lang="scss" scoped>
-.work-overview {
-   display: flex;
-   flex-flow: row wrap;
-   justify-content: space-between;
-   align-items: flex-start;
-   gap: 25px;
-   margin-bottom: 25px;
-   .data-column {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
+dl {
+   grid-template-columns: max-content auto;
+   display: grid;
+   grid-column-gap: 0.75rem;
+   padding: 0;
+   margin: 0;
+   dt {
+      font-weight: bold;
+      text-align: right;
+      padding: 0.3rem 0;
+      white-space: nowrap;
    }
-   dl {
-      grid-template-columns: max-content auto;
-      display: grid;
-      grid-column-gap: 0.75rem;
-      padding: 0;
+   dd {
+      padding: 0.3rem 0;
       margin: 0;
-      dt {
-         font-weight: bold;
-         text-align: right;
-         padding: 0.3rem 0;
-         white-space: nowrap;
-      }
-      dd {
-         padding: 0.3rem 0;
-         margin: 0;
-      }
-      dd.pub-date {
-         display: flex;
-         flex-flow: row nowrap;
-         gap: 5px;
-         justify-content: flex-start;
-         align-items: center;
-         padding: 0;
-      }
-   }
-   .error {
-      color: $uva-red-A;
-      text-align: center;
    }
 }
 </style>

@@ -1,25 +1,23 @@
 <template>
-    <Fieldset :legend="props.title">
-      <div v-if="props.help" class="note">{{ props.help }}</div>
-      <div class="control-group">
-         <label :for="props.name">{{ props.label }}</label>
-         <InputText type="text" :id="props.name" :name="props.name" v-model="newValue" @keyup.enter="addValue" fluid />
-         <Button label="Add" severity="secondary" @click="addValue" />
-      </div>
-      <div class="list">
-         <div class="note" v-if="model.length == 0">None</div>
-          <div v-for="(k,idx) in model" class="value">
-            <span @click="removeValue(idx)">{{ k }}</span>
-            <Button icon="pi pi-times" severity="danger" rounded small :aria-label="`remove ${k}`" @click="removeValue(idx)"/>
+   <UCard :title="props.title" variant="subtle">
+      <div class="column gap-4">
+         <div v-if="props.help" class="italic">{{ props.help }}</div>
+         <div class="row-wrap gap-2">
+            <label :for="props.name">{{ props.label }}</label>
+            <UInput :id="props.name" :name="props.name" v-model="newValue" @keyup.enter="addValue" class="flex-1"/>
+            <UButton label="Add" size="sm" color="secondary" @click="addValue" />
+         </div>
+         <div class="row-wrap gap-2">
+            <div class="note" v-if="model.length == 0">None</div>
+            <UButton v-for="(k,idx) in model" :label="k" class="rounded-full" variant="outline" color="neutral" @click="removeValue(idx)"
+               trailing-icon="i-lucide-circle-x" :ui="{ trailingIcon: 'text-white bg-red-700 rounded-full' }"/>
          </div>
       </div>
-    </Fieldset>
+   </UCard>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import InputText from 'primevue/inputtext'
-import Fieldset from 'primevue/fieldset'
 
 const model = defineModel()
 
@@ -62,46 +60,4 @@ const addValue = (() => {
 </script>
 
 <style lang="scss" scoped>
- .list {
-   border: 1px solid $uva-grey-200;
-   border-radius: 0.3rem;
-   padding: 0.5rem 0.75rem;
-   display: flex;
-   flex-flow: row wrap;
-   gap: 5px;
-}
-.control-group {
-   display: flex;
-   flex-flow: row nowrap;
-   align-items: center;
-   gap: 5px;
-}
-.note {
-   font-style: italic;
-   color: $uva-grey-A;
-   margin: 0 0 5px 0;
-}
-label {
-   display: inline-block;
-   margin-right: 5px;
-}
-.value {
-   display: flex;
-   flex-flow: row nowrap;
-   gap: 8px;
-   align-items: center;
-   border: 1px solid $uva-grey-100;
-   border-radius: 50px;
-   padding: 6px 6px 6px 12px;
-   background-color: #fafafa;
-   cursor: default;
-   &:hover {
-      background-color: #f5f5f5;
-   }
-
-   button {
-      width: 24px;
-      height: 24px;
-   }
-}
 </style>

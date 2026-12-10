@@ -1,5 +1,5 @@
 <template>
-   <div class="w-[90%] mx-auto column gap-4 pb-6">
+   <div class="column gap-4 pb-6">
       <div class="row-between items-center">
          <h1>Admin Dashboard</h1>
          <UButton color="secondary" size="sm" icon="i-lucide-edit" label="Supported Mime Types" @click="editMimeTypesClicked()"/>
@@ -97,7 +97,7 @@
                <div v-else class="italic">N/A</div>
             </template>
             <template #title-cell="{ row }">
-               <div v-if="row.original.title">{{ row.original.title }}</div>
+               <div v-if="row.original.title" v-html="row.original.title"></div>
                <div v-else class="italic">Undefined</div>
             </template>
             <template #actions-cell="{ row }">
@@ -246,149 +246,4 @@ const searchKeyPressed = ((event) => {
 </script>
 
 <style lang="scss" scoped>
-// .admin {
-//    margin: 0 auto 50px;
-//    min-height: 600px;
-//    text-align: left;
-//    display: flex;
-//    flex-direction: column;
-//    gap: 20px;
-
-//    h1 {
-//       display: flex;
-//       flex-flow: row wrap;
-//       justify-content: space-between;
-//       gap: 10px;
-//       padding-bottom: 0;
-//    }
-
-//    div.filter-content {
-//       display: flex;
-//       flex-direction: column;
-//       gap: 20px;
-//       padding-top: 10px;
-//       .row {
-//          display: flex;
-//          flex-flow: row wrap;
-//          justify-content: flex-start;
-//          align-items: baseline;
-//          gap: 25px;
-//       }
-//       .filter, .range {
-//          display: flex;
-//          flex-flow: row wrap;
-//          justify-content: flex-start;
-//          align-items: baseline;
-//          gap: 10px;
-//          label {
-//             white-space: nowrap;;
-//          }
-//       }
-//       .footer {
-//          display: flex;
-//          flex-flow: row wrap;
-//          justify-content: space-between;
-//          align-items: baseline;
-//       }
-//    }
-
-//    h2 {
-//       margin: 0;
-//    }
-
-   
-//    a.public-view {
-//       display: flex;
-//       flex-flow: row nowrap;
-//       gap: 5px;
-//       align-items: center;
-//       justify-content: center;
-//       margin-top: 10px;
-//    }
-
-//    .cap-note {
-//       text-align: center;
-//       display: flex;
-//       flex-flow: row nowrap;
-//       gap: 10px;
-//       justify-content: center;
-//       align-items: center;
-//       background-color: $uva-red-A;
-//       color: white;
-//       font-weight: bold;
-//       padding: 5px;
-//       border-radius: 0.3rem;
-//       i {
-//          font-weight: bold;
-//          font-size: 1.25rem
-//       }
-//    }
-
-//    .search {
-//       display: flex;
-//       flex-flow: row wrap;
-//       align-items: center;
-//       justify-content: flex-start;
-//       margin-top: 20px;
-//       label {
-//          display: flex;
-//          flex-flow: row wrap;
-//          gap: 10px;
-//          justify-content: flex-start;
-//          align-items: baseline;
-//       }
-//       .p-select {
-//          width: 130px;
-//          text-align: center;
-//       }
-//       .search-input {
-//          display: flex;
-//          flex-flow: row nowrap;
-//          justify-content: flex-start;
-//          align-items: center;
-//          gap: 0;
-//          flex-grow: 1;
-//          input {
-//             border-radius: 0.3rem 0 0 0.3rem;
-//             border-right:0;
-//          }
-//          button {
-//             border-radius:  0 0.3rem 0.3rem 0;
-//          }
-//          .query {
-//             flex-grow: 1;
-//          }
-//       }
-//    }
-
-//    .none {
-//       text-align: center;
-//       font-size: 1.25em;
-//       color: $uva-grey-A;
-//       font-style: italic;
-//       padding: 20px;
-//    }
-//    .na {
-//       color: $uva-grey-A;
-//       font-style: italic;
-//    }
-//    .acts {
-//       display: flex;
-//       flex-direction: column;
-//       align-items: stretch;
-//       justify-content: flex-start;
-//       gap: 0.5rem;
-//    }
-// }
-// .add-mime {
-//    display: flex;
-//    flex-flow: row nowrap;
-//    gap: 10px;
-//    margin-bottom: 15px;
-// }
-// .types {
-//    display: flex;
-//    flex-flow: row wrap;
-//    gap: 10px;
-// }
 </style>

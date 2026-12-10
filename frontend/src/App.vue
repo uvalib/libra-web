@@ -40,13 +40,13 @@
          </template>
       </UHeader>
 
-      <UMain>
+      <UMain class="w-[95%] lg:w-[90%] mx-auto ">
          <RouterView  v-if="configuring == false"/>
-         <div v-else class="authenticating">Authenticating...</div>
+         <WaitSpinner v-else :overlay="false" class="mt-20" message="Authenticating..."/>
          <span id="new-window" tabindex="-1" class="screen-reader-text">opens in a new window</span>
       </UMain>
 
-      <LibraryFooter />
+      <LibraryFooter class="hidden lg:block"/>
    </UApp>
 
    <UModal v-model:open="system.showError" :modal="true" :dismissible="false" title="System Error" @leave="errorClosed">
@@ -65,6 +65,7 @@ import { RouterView, useRouter } from 'vue-router'
 import { useSystemStore } from "@/stores/system"
 import { useUserStore } from "@/stores/user"
 import { useAdminStore } from "@/stores/admin"
+import WaitSpinner from './components/WaitSpinner.vue'
 
 const toast = useToast()
 const router = useRouter()
