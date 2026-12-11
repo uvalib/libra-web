@@ -66,8 +66,8 @@
       
    </div>
    <div v-if="!etdRepo.error && !etdRepo.working" class="mx-[calc(50%-50vw)] w-screen sticky left-0 
-      bottom-0 bg-brand-grey-200/90 p-2 flex flex-row flex-wrap justify-between items-center gap-2 
-      border border-brand-grey rounded-t-md" 
+      bottom-0 bg-brand-grey-200/70 p-2 flex flex-row flex-wrap justify-between items-center gap-2 
+      border border-brand-grey rounded-t-md backdrop-blur-sm" 
    >
       <span class="row-wrap gap-2">
          <template v-if="user.isAdmin">
