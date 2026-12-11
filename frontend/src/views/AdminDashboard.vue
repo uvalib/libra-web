@@ -51,7 +51,7 @@
             <UIcon class="size-6" name="i-lucide-triangle-exclamation-point"/>
             <span class="font-bold">Results are capped at {{ system.maxSearchHits }} hits. Please narrow your search.</span>
          </div>
-         <div v-if="admin.total > 0" class="row-between p-2 border-b items-center">
+         <div v-if="admin.total > 0" class="row-between p-2 border-b border-brand-grey-100 items-center">
             <span>Total works: {{ admin.total }}</span>
             <div class="row-left gap-4">
                <UPagination color="neutral" variant="ghost" show-edges

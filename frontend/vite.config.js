@@ -261,6 +261,7 @@ export default defineConfig({
             },
             table: {
                slots: {
+                  separator: 'bg-brand-grey-100',
                   tbody: '[&>tr]:data-[selectable=true]:hover:bg-brand-blue-alt-300/30',
                   td: "text-start whitespace-normal!",
                   th: "text-start whitespace-normal!",

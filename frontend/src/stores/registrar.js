@@ -6,9 +6,9 @@ export const useRegistrarStore = defineStore('registrar', {
    state: () => ({
       working: false,
       total: 0,
-      offset: 0,
+      currPage: 1,
       limit: 25,
-      sortField: "submitted_at",
+      sortField: "submittedAt",
       sortOrder: "desc",
       filters: {},
       deposits: [],
@@ -43,11 +43,18 @@ export const useRegistrarStore = defineStore('registrar', {
             this.working = false
          })
       },
+      resetSearch() {
+         this.currPage = 1
+         this.start = 0
+         this.deposits = []
+         this.total = 0
+      },
       optDepositStatusSearch() {
          this.deposits = []
          this.total = 0
          this.working = true
-         let url = `/api/registrar/optional?offset=${this.offset}&limit=${this.limit}&sort=${this.sortField}&order=${this.sortOrder}`
+         const offset = (this.currPage-1) * this.limit
+         let url = `/api/registrar/optional?offset=${offset}&limit=${this.limit}&sort=${this.sortField}&order=${this.sortOrder}`
          let filters = [] 
          if ( this.filters.registrar ) {
             filters.push(`registrar=${encodeURIComponent(this.filters.registrar)}`)

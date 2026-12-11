@@ -11,7 +11,7 @@
          <div class="name">{{ file.name }}</div>
          <div class="file-stat">Downloads: {{ file.downloads }}</div>
          <UButton label="Download" icon="i-lucide-cloud-download" color="secondary"
-            :ariaLabel="`download file ${file.name}`"
+            :ariaLabel="`download file ${file.name}`" target="_blank"
             :to="`/public_view/${etdRepo.work.id}/download?file=${file.name}`"
          />
       </div>

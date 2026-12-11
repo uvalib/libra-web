@@ -134,6 +134,10 @@ func (svc *serviceContext) optionalDepositStatusSearch(c *gin.Context) {
 	if len(sort) == 0 {
 		sort = "submitted_at"
 	}
+	switch sort {
+	case "submittedAt":
+		sort = "submitted_at"
+	}
 	order := c.Query("order")
 	if len(sort) == 0 {
 		sort = "desc"
@@ -149,7 +153,7 @@ func (svc *serviceContext) optionalDepositStatusSearch(c *gin.Context) {
 	if c.Query("degree") != "" {
 		baseQ = baseQ.Where("degree = ?", c.Query("degree"))
 	}
-	if c.Query("submitted_at") != "" {
+	if c.Query("submittedAt") != "" {
 		baseQ = baseQ.Where("submitted_at >= ?", c.Query("submitted_at"))
 	}
 

@@ -1,113 +1,97 @@
 <template>
-   <div class="status">
-      <h1>Optional Deposit Status</h1>
-      <DataTable :value="registrar.deposits" dataKey="id" v-model:expandedRows="expandedRows"
-            stripedRows showGridlines responsiveLayout="scroll"
-            :lazy="true" :paginator="true" :alwaysShowPaginator="true"
-            @page="onPage($event)"  paginatorPosition="both"
-            :first="registrar.offset" :rows="registrar.limit" :rowsPerPageOptions="[25, 50, 100]"
-            :totalRecords="registrar.total" paginatorTemplate="PrevPageLink CurrentPageReport NextPageLink RowsPerPageDropdown"
-            currentPageReportTemplate="{first} - {last} of {totalRecords}"
-            :loading="registrar.working" @sort="onSort($event)" :sortField="registrar.sortField" :sortOrder="sortOrder"
-            filterDisplay="row" v-model:filters="filters"
-            @update:filters="onFilter($event)"
-      >
-            <template #paginatorstart>
-               <Button severity="secondary" size="small" label="Clear Filters" @click="resetFilters" :disabled="!hasFilters"/>
-            </template>
-            <template #paginatorend>
-                <div class="expand-ctls">
-                    <Button severity="secondary" size="small" icon="pi pi-plus" label="Expand All" @click="expandAll" />
-                    <Button severity="secondary" size="small" icon="pi pi-minus" label="Collapse All" @click="collapseAll" />
-                </div>
-            </template>
-         <template #empty>
-            <div class="err">{{ registrar.depositSearchMessage }}</div>
-         </template>
-         <Column expander style="width: 5rem" />
-         <Column field="registrar" header="Registrar" filterField="registrar" :showFilterMenu="false" sortable>
-            <template #filter="{ filterModel, filterCallback }">
-               <InputGroup>
-                  <InputText v-model="filterModel.value" type="text" @update:modelValue="filterCallback()" placeholder="Submitted by" />
-                  <InputGroupAddon>
-                     <Button severity="secondary" text icon="pi pi-times" :disabled="clearRegistrarDisabled" @click="clearRegistrarFilter"/>
-                  </InputGroupAddon> 
-               </InputGroup>
-            </template>
-         </Column>
-         <Column field="submittedAt" header="Submitted" sortable class="nowrap" sortField="submitted_at" filterField="submitted_at" :showFilterMenu="false">
-            <template #body="slotProps">{{ $formatDateTime(slotProps.data.submittedAt) }}</template>
-            <template #filter="{ filterModel, filterCallback }">
-               <DatePicker v-model="filterModel.value" dateFormat="yy-mm-dd" placeholder="Submitted after" 
-                  @update:modelValue="filterCallback()" :showIcon="true" updateModelType="string" :showClear="true"
-               />
-            </template>
-         </Column>
-         <Column field="program" header="Program" filterField="program" :showFilterMenu="false" sortable>
-            <template #filter="{ filterModel, filterCallback }">
-               <Select v-model="filterModel.value" fluid placeholder="Submitted program" showClear filter
-                  :options="system.programs" optionLabel="program" optionValue="program" @change="filterCallback()" 
-               />
-            </template>
-         </Column>
-         <Column field="degree" header="Degree" filterField="degree" :showFilterMenu="false" sortable>
-            <template #filter="{ filterModel, filterCallback }">
-               <Select v-model="filterModel.value" fluid placeholder="Submitted degree" showClear filter
-                  :options="system.degrees" optionLabel="degree" optionValue="degree" @change="filterCallback()" 
-               />
-            </template>
-         </Column>
-         <Column field="students" header="Students">
-             <template #body="slotProps">{{ slotProps.data.students.length }}</template>
-         </Column>
-         <template #expansion="slotProps">
-            <div class="registered-students">
-               <div class="student-title">Registered Students</div>
-               <DataTable :value="slotProps.data.students" class="nested" size="small" >
-                  <Column field="computeID" header="Computing ID"></Column>
-                  <Column field="workID" header="Work ID"></Column>
-                  <Column field="completedAt" header="Completed" class="nowrap">
-                     <template #body="slotProps">
-                        <div v-if="slotProps.data.completedAt">{{ $formatDateTime(slotProps.data.completedAt) }}</div>
-                        <div v-else class="none">No</div>
-                     </template>
-                  </Column>
-               </DataTable>
-            </div>
-         </template>
-      </DataTable>
+   <h1>Optional Deposit Status</h1>
+   <div class="row-between p-2 border border-brand-grey-100 items-center">
+      <span>Total works: {{ registrar.total }}</span>
+      <div class="row-left gap-4">
+         <UPagination color="neutral" variant="ghost" show-edges
+            v-model:page="registrar.currPage" :items-per-page="registrar.limit" 
+            :total="registrar.total" @update:page="pageChanged"
+         />
+         <USelect v-model="registrar.limit" :items="[25,50,100]" @change="perPageChanged" />
+      </div>
    </div>
+   <UTable :data="registrar.deposits" :columns="columns" v-model:expanded="expanded" v-model:sorting="sorting"
+      sticky class="h-[calc(100vh-250px)] border border-t-0 border-brand-grey-100" 
+   >
+      <template #expand-cell  ="{ row }">
+         <UButton color='neutral' variant='ghost' icon='i-lucide-chevron-right' aria-label='Expand' 
+            :ui="{ leadingIcon: ['transition-transform',row.getIsExpanded() ? 'rotate-90' : '']}"
+            @click="row.toggleExpanded()"/>
+      </template>
+      <template #expanded="{ row }">
+         <div class="column gap-1 border border-brand-grey-100 rounded-sm">
+            <div class="font-bold p-2 border-b border-brand-grey-100">Registered Students</div>
+            <UTable :data="row.original.students" :columns="studentColumns" size="sm" >
+                <template #completedAt-cell="{ row }">
+                  <div v-if="row.original.completedAt">{{ $formatDateTime(row.original.completedAt) }}</div>
+                  <div v-else class="none">No</div>
+               </template>
+            </UTable>
+         </div>
+      </template>
+      <template #registrar-header="{ column }">
+         <FilterPopover :label="column.columnDef.header" :applied="isFilterApplied(column.id)" @clear="clearFilter(column.id)" @apply="applyFilters">
+            <UInput v-model="filters.registrar" class="w-full" placeholder="Registrar..." />   
+         </FilterPopover>
+      </template>
+      <template #submittedAt-header="{ column }">
+         <UButton color="neutral" variant="ghost" :icon="sortIcon(column)" @click="sortClicked(column)"> 
+            <span class="text-start font-bold">{{ column.columnDef.header }}</span>
+         </UButton>
+      </template>
+      <template #submittedAt-cell="{ row }">
+         {{ $formatDateTime(row.original.submittedAt) }}
+      </template>
+      <template #program-header="{ column }">
+         <FilterPopover :label="column.columnDef.header" :applied="isFilterApplied(column.id)" @clear="clearFilter(column.id)" @apply="applyFilters">
+            <USelectMenu v-model="filters.program" :items="system.programs" virtualize :ui="{ content: 'w-50' }"
+                labelKey="program" valueKey="program" class="w-full" placeholder="Program..." />
+         </FilterPopover>
+      </template>
+      <template #degree-header="{ column }">
+         <FilterPopover :label="column.columnDef.header" :applied="isFilterApplied(column.id)" @clear="clearFilter(column.id)" @apply="applyFilters">
+            <USelect v-model="filters.degree" :items="system.degrees" :ui="{ content: 'w-50'}"
+                labelKey="degree" valueKey="degree" class="w-full" placeholder="Degree..." />
+         </FilterPopover>
+      </template>
+      <template #students-cell="{ row }">
+         {{ row.original.students.length }}
+      </template>
+   </UTable>
 </template>
 
 <script setup>
 import { onMounted, computed, ref } from 'vue'
 import { useRegistrarStore } from "@/stores/registrar"
 import { useSystemStore } from "@/stores/system"
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
-import InputGroup from 'primevue/inputgroup'
-import InputGroupAddon from 'primevue/inputgroupaddon'
-import InputText from 'primevue/inputtext'
-import DatePicker from 'primevue/datepicker'
-import Select from 'primevue/select'
-import { FilterMatchMode } from '@primevue/core/api'
+import FilterPopover from '@/components/FilterPopover.vue'
 
 const registrar = useRegistrarStore()
 const system = useSystemStore()
 
-const expandedRows = ref({})
-const filters = ref({
-   registrar: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
-   submitted_at: { value: null, matchMode: FilterMatchMode.DATE_AFTER },
-   program: { value: null, matchMode: FilterMatchMode.EQUALS },
-   degree: { value: null, matchMode: FilterMatchMode.EQUALS },
-})
+const studentColumns = [
+   { accessorKey: 'computeID', header: 'Computing ID'},  
+   { accessorKey: 'workID', header: 'Work ID'},  
+   { accessorKey: 'completedAt', header: 'Completed'},  
+]
 
-const sortOrder = computed(() => {
-   if (registrar.sortOrder == "asc") {
-      return 1
-   }  
-   return -1
+const columns = [
+   { accessorKey: 'expand', header: ""},
+   { accessorKey: 'registrar', header: 'Registrar', meta: { class: { th: 'w-[100px]!', td: 'w-[100px]!' } } },
+   { accessorKey: 'submittedAt', header: "Submitted", meta: { class: { th: 'w-[170px]!', td: 'w-[170px]!' } } }, 
+   { accessorKey: 'program', header: 'Program'},
+   { accessorKey: 'degree', header: 'Degree'},
+   { id: 'students', header: 'Students'}
+]
+
+const expanded = ref({})
+const sorting = ref([ { id: 'submittedAt', desc: true }])
+
+const filters = ref({
+   registrar: null,
+   submittedAt: null,
+   program: null,
+   degree: null,
 })
 
 const hasFilters = computed(() => {
@@ -133,105 +117,63 @@ const collapseAll = () => {
    expandedRows.value = {}
 }
 
-const onPage = ((event) => {
-   registrar.offset = event.first
-   registrar.optDepositStatusSearch()
+const perPageChanged = (() => {
+   registrar.currPage = 1
+   pageChanged()
+})
+const pageChanged = (() => {
+   doSearch()
 })
 
-const clearRegistrarFilter = (() => {
-   filters.value.registrar.value=null
-   delete registrar.filters['registrar']
-   registrar.optDepositStatusSearch()
-})
-
-const resetFilters = (() => {
-   filters.value = {
-      registrar: { value: null, matchMode: FilterMatchMode.STARTS_WITH },
-      submitted_at: { value: null, matchMode: FilterMatchMode.DATE_AFTER },
-      program: { value: null, matchMode: FilterMatchMode.EQUALS },
-      degree: { value: null, matchMode: FilterMatchMode.EQUALS },
-   } 
+const doSearch = (() => {
    registrar.filters = {}
-   registrar.optDepositStatusSearch()
-})
-
-const onFilter = ((filter) => {
-   registrar.filters = {}
-   if ( filter.registrar.value ) {
-      registrar.filters['registrar'] = filter.registrar.value
+   if ( filters.value.registrar ) {
+      registrar.filters['registrar'] = filters.value.registrar
    }
-   if ( filter.degree.value ) {
-      registrar.filters['degree'] = filter.degree.value
+   if ( filters.value.degree ) {
+      registrar.filters['degree'] = filters.value.degree
    }
-   if ( filter.program.value ) {
-      registrar.filters['program'] = filter.program.value
+   if ( filters.value.program ) {
+      registrar.filters['program'] = filters.value.program
    }
-   if ( filter.submitted_at.value ) {
-      registrar.filters['submitted_at'] = filter.submitted_at.value
+   if ( filters.value.submittedAt ) {
+      registrar.filters['submittedAt'] = filters.value.submittedAt
    }
    registrar.optDepositStatusSearch()
 })
 
-const onSort = ((event) => {
-   console.log("ORDER "+event.sortOrder)
-   registrar.sortField = ""
-   registrar.sortOrder = ""
-   if (event.sortOrder == 1) {
-      registrar.sortField = event.sortField
-      registrar.sortOrder = "asc"
-
-   } else if (event.sortOrder == -1) {
-      registrar.sortField = event.sortField
-      registrar.sortOrder = "desc"
-   }
-   registrar.optDepositStatusSearch()
+const isFilterApplied = ((name) => {
+   return filters.value[name] != null 
+})
+const clearFilter = ((name) => {
+   filters.value[name] = null 
+   registrar.resetSearch()
+   doSearch()
+})
+const applyFilters = (() => {
+   registrar.resetSearch()
+   doSearch()  
 })
 
+const sortIcon = ((column) => {
+   const isSorted = column.getIsSorted()
+   if (isSorted) {
+      if (isSorted === 'asc') return 'i-lucide-arrow-up-narrow-wide'
+      return 'i-lucide-arrow-down-wide-narrow'
+   }
+   return 'i-lucide-arrow-up-down'
+})
+const sortClicked = (async (column) => {
+   const isSorted = column.getIsSorted()
+   registrar.sortField = column.id
+   registrar.sortOrder = "asc"
+   if (isSorted === "asc") {
+      registrar.sortOrder = "desc"   
+   }
+   doSearch()
+   column.toggleSorting(column.getIsSorted() === 'asc')
+})
 </script>
 
 <style lang="scss" scoped>
-@media only screen and (min-width: 768px) {
-   .status {
-      margin: 0 50px 50px;
-   }
-}
-@media only screen and (max-width: 768px) {
-   .status {
-      margin: 0 10px;
-   }
-}
-.status {
-   display: flex;
-   flex-direction: column;
-   gap: 20px;
-   min-height: 600px;
-   text-align: left;
-   .expand-ctls {
-      display: flex;
-      flex: flow wrap;
-      gap: 10px;
-   }
-}
-.registered-students {
-   margin-left: 4rem;
-   .student-title {
-      font-weight: bold;
-      margin-bottom: 10px;
-   }
-   :deep(th.p-datatable-header-cell) {
-      background-color: white;
-   }
-}
-:deep(thead.p-datatable-thead) {
-   tr:last-of-type {
-      th {
-         background-color: white ;
-         font-size: 0.8em;
-         padding: 10px;
-         input {
-            width: 100%;
-         }
-      }
-   }
-}
 </style>
