@@ -16,7 +16,7 @@
                   Add one or more computing IDs to register. IDs can be separated by spaces, commas or newlines. Click 'Validate'
                   to validate the IDs and add them to the registration list.
                </div>
-               <UTextarea v-model="computeID" id="user-input" rows="3" @update:modelValue="idChanged" class="w-full" placeholder="Computing IDs"
+               <UTextarea v-model="computeID" id="user-input" :rows="3" @update:modelValue="idChanged" class="w-full" placeholder="Computing IDs"
                   aria-label="Computing IDs" aria-describedby="add-help"
                />
                <UButton label="Validate" class="w-fit ml-auto" color="secondary" @click="lookup" :loading="working" />
