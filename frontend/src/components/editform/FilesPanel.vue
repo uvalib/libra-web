@@ -22,28 +22,10 @@
                         @click="etdRepo.downloadFile(file.name)" :loading="etdRepo.downloading == file.name"
                      />
                      <UButton icon="i-lucide-file-edit" label="Rename" color="secondary" @click="renameClicked(file.name)"/>
-                     <!-- <FileUpload  v-if="user.isAdmin"  ref="replace" name="replacment" chooseLabel="Replace" chooseIcon="pi pi-refresh"
-                        :chooseButtonProps="{
-                           severity: 'secondary',
-                           size: 'small'
-                        }"
-                        :customUpload="true" mode="basic"
-                        @select="replaceClicked(file.name)"
-                        @uploader="startReplacementUpload($event)"
-                        :withCredentials="true" :auto="true"
-                        :showUploadButton="false" :showCancelButton="false"
-                        :accept="fileTypesAccepted"
-                     /> -->
-                     <UFileUpload v-model="uploadFile" color="secondary" variant="button" @update:modelValue="startReplacementUpload" :accept="fileTypesAccepted">
-                        <!-- <template #actions="{ open }">
-                           <UButton
-                           label="Select images"
-                           icon="i-lucide-upload"
-                           color="neutral"
-                           variant="outline"
-                           @click="open()"
-                           />
-                        </template> -->
+                     <UFileUpload v-model="uploadFile" @update:modelValue="startReplacementUpload" :accept="fileTypesAccepted">
+                        <template #default="{ open }">
+                           <UButton label="Replace" icon="i-lucide-replace" color="secondary" @click="replaceClicked(file.name, open)"/>
+                        </template>
                      </UFileUpload>
                   </div>
                   <div class="row-wrap gap-2 items-center" v-else>
@@ -64,7 +46,6 @@
 </template>
 
 <script setup>
-import FileUpload from 'primevue/fileupload'
 import { useETDStore } from "@/stores/etd"
 import { useUserStore } from "@/stores/user"
 import { useSystemStore } from "@/stores/system"
@@ -79,8 +60,8 @@ const system = useSystemStore()
 const rename = ref("")
 const newName = ref("")
 const newNameExt = ref("")
-const replaceFile = ref("") // FIXME
 const uploadFile = ref()
+const replaceFile = ref("")
 
 const filterNameChars = (e) => {
    if (e.data && !/^[A-Za-z0-9_-]+$/.test(e.data)) {
@@ -95,15 +76,18 @@ const fileTypesAccepted = computed( () => {
    return null
 })
 
-const replaceClicked = (( origFileName ) => {
+// open is passed from the fileupload component. call it to open file upload
+const replaceClicked = (( origFileName, open ) => {
    // called with the replace button is clicked. Track the name of the file
    // associated with the replace button as that name  will be used to override
    // the name of the uploaded replacement file
    replaceFile.value = origFileName
+   open()
 })
 
-const startReplacementUpload = ( async ( event ) => {  
-   const file = event.files[0]
+const startReplacementUpload = ( async () => {  
+   const file = uploadFile.value
+   uploadFile.value = null
 
    // if extensions are different confirm the replacement
    if ( replaceFile.value.toLowerCase().split(".").pop() != file.name.toLowerCase().split(".").pop() ) {
@@ -206,62 +190,4 @@ const deleteFileClicked = ( async (name) => {
 </script>
 
 <style lang="scss" scoped>
-ul.pending {
-   list-style: none;
-   margin: 0 0 15px 0;
-   padding: 0 0 0 5px;
-   li {
-      display: flex;
-      flex-flow: row nowrap;
-      gap: 10px;
-      justify-content: flex-start;
-      align-items: center;
-      margin: 10px 0;
-   }
-   .pending-file {
-      .filename {
-         margin-right: 10px;
-      }
-   }
-}
-
-.p-fileupload {
-   margin-top: 5px;
-}
-.section {
-   display: flex;
-   flex-direction: column;
-   gap: 10px;
-}
-.files {
-   display: flex;
-   flex-direction: column;
-   gap: 15px;
-   .uploaded {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-   }
-   .acts {
-      display: flex;
-      flex-flow: row wrap;
-      gap: 10px;
-      align-items: self-end;
-   }
-   .rename {
-      display: flex;
-      flex-flow: row wrap;
-      gap: 10px;
-      .rename-entry {
-         flex-grow: 1;
-         display: flex;
-         flex-flow: row nowrap;
-         align-items: center;
-         input {
-            margin-right: 5px;
-            flex-grow: 1;
-         }
-      }
-   }
-}
 </style>
