@@ -10,9 +10,9 @@
       <div class="file" v-for="file in etdRepo.work.files">
          <div class="name">{{ file.name }}</div>
          <div class="file-stat">Downloads: {{ file.downloads }}</div>
-         <Button as="a" label="Download" icon="pi pi-cloud-download" severity="secondary"
+         <UButton label="Download" icon="i-lucide-cloud-download" color="secondary"
             :ariaLabel="`download file ${file.name}`"
-            :href="`/public_view/${etdRepo.work.id}/download?file=${file.name}`"
+            :to="`/public_view/${etdRepo.work.id}/download?file=${file.name}`"
          />
       </div>
    </div>

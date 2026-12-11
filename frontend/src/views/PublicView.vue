@@ -87,7 +87,7 @@
                <section v-if="!etdRepo.isDraft">
                   <h2>Suggested Citation</h2>
                   <span id="citation">{{ etdRepo.suggestedCitation }}</span>
-                  <Button v-if="canClipboard" severity="secondary" size="small" label="Copy citation" @click="copyCitation"/>
+                  <UButton v-if="canClipboard" color="secondary" size="sm" label="Copy citation" @click="copyCitation"/>
                </section>
             </div>
          </div>

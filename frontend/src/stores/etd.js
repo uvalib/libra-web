@@ -15,7 +15,7 @@ export const useETDStore = defineStore('etd', {
       visibility: "",
       embargoReleaseDate: null,
       embargoReleaseVisibility: "",
-      licenseID: 0,
+      licenseID: null,
       persistentLink: "",
       source: "",
       sourceID: "",
@@ -32,6 +32,7 @@ export const useETDStore = defineStore('etd', {
          return ( state.work && state.work.keywords.length > 0 )
       },
       hasLicense: state => {
+         if (state.licenseID == null) return false
          return (  parseInt(state.licenseID,10) != 0)
       },
       hasRelatedURLs: state => {
@@ -132,7 +133,7 @@ export const useETDStore = defineStore('etd', {
          this.work.files.forEach( f => f.url = "")
 
          // lookup licence ID based on URL
-         this.licenseID = 0
+         this.licenseID = null
          if ( this.work.licenseURL || this.work.license) {
             const system = useSystemStore()
             let lic = system.licenses.find( l => l.url == this.work.licenseURL )
