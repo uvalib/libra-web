@@ -22,7 +22,7 @@
                         @click="etdRepo.downloadFile(file.name)" :loading="etdRepo.downloading == file.name"
                      />
                      <UButton icon="i-lucide-file-edit" label="Rename" color="secondary" @click="renameClicked(file.name)"/>
-                     <FileUpload  v-if="user.isAdmin"  ref="replace" name="replacment" chooseLabel="Replace" chooseIcon="pi pi-refresh"
+                     <!-- <FileUpload  v-if="user.isAdmin"  ref="replace" name="replacment" chooseLabel="Replace" chooseIcon="pi pi-refresh"
                         :chooseButtonProps="{
                            severity: 'secondary',
                            size: 'small'
@@ -33,7 +33,18 @@
                         :withCredentials="true" :auto="true"
                         :showUploadButton="false" :showCancelButton="false"
                         :accept="fileTypesAccepted"
-                     />
+                     /> -->
+                     <UFileUpload v-model="uploadFile" color="secondary" variant="button" @update:modelValue="startReplacementUpload" :accept="fileTypesAccepted">
+                        <!-- <template #actions="{ open }">
+                           <UButton
+                           label="Select images"
+                           icon="i-lucide-upload"
+                           color="neutral"
+                           variant="outline"
+                           @click="open()"
+                           />
+                        </template> -->
+                     </UFileUpload>
                   </div>
                   <div class="row-wrap gap-2 items-center" v-else>
                      <UInput v-model="newName" placeholder="New Name" class="flex-1" autofocus @keyup.enter="doRename()" @beforeinput="filterNameChars"/>
@@ -44,17 +55,9 @@
                </div>
             </div>
 
-            <div class="column gap-4">
-               <label class="libra-form-label">
-                  <FileUpload name="file" chooseLabel="Add a file"
-                     :customUpload="true" mode="basic"
-                     @uploader="startUpload($event)"
-                     :withCredentials="true" :auto="true"
-                     :showUploadButton="false" :showCancelButton="false"
-                     :accept="fileTypesAccepted"
-                  />
-               </label>
-            </div>
+            <UFileUpload v-model="uploadFile" label="Drop your file here" @update:modelValue="startUpload"
+               layout="list" :fileImage="false" position="inside" :accept="fileTypesAccepted"
+            />
          </div>
       </template>
    </UAccordion>
@@ -65,19 +68,19 @@ import FileUpload from 'primevue/fileupload'
 import { useETDStore } from "@/stores/etd"
 import { useUserStore } from "@/stores/user"
 import { useSystemStore } from "@/stores/system"
-import { useConfirm } from "primevue/useconfirm"
 import { computed, ref } from 'vue'
 import axios from 'axios'
-import WaitSpinner from '../WaitSpinner.vue'
+import WaitSpinner from '@/components/WaitSpinner.vue'
+import { useConfirm } from "@/composables/useConfirm"
 
 const etdRepo = useETDStore()
 const user = useUserStore()
 const system = useSystemStore()
-const confirm = useConfirm()
 const rename = ref("")
 const newName = ref("")
 const newNameExt = ref("")
-const replaceFile = ref("")
+const replaceFile = ref("") // FIXME
+const uploadFile = ref()
 
 const filterNameChars = (e) => {
    if (e.data && !/^[A-Za-z0-9_-]+$/.test(e.data)) {
@@ -104,16 +107,12 @@ const startReplacementUpload = ( async ( event ) => {
 
    // if extensions are different confirm the replacement
    if ( replaceFile.value.toLowerCase().split(".").pop() != file.name.toLowerCase().split(".").pop() ) {
-      confirm.require({
-         message: `Replacement file '${file.name}' has a different extension than the orignal file '${replaceFile.value}'. Are you sure?`,
-         header: 'Confirm Replacement',
-         icon: 'pi pi-question-circle',
-         rejectClass: 'p-button-secondary',
-         accept: async (  ) => {
-            await etdRepo.replaceFile(replaceFile.value, file)
-            replaceFile.value = ""
-         },
-      })
+      const msg = `Replacement file '${file.name}' has a different extension than the orignal file '${replaceFile.value}'. Are you sure?`
+      const resp = await useConfirm("Confirm Replacement", msg, "Replace")
+      if (resp) {
+         await etdRepo.replaceFile(replaceFile.value, file)
+         replaceFile.value = ""
+      } 
    } else {
       // same extension; just replace
       await etdRepo.replaceFile(replaceFile.value, file)
@@ -121,13 +120,14 @@ const startReplacementUpload = ( async ( event ) => {
    }
 })
 
-const startUpload = ( (event) => {
-   const file = event.files[0]
-   if ( file.name.indexOf(".") == -1) {
+const startUpload = ( () => {
+   if ( uploadFile.value.name.indexOf(".") == -1) {
       system.toastError("Filename Error", "An extension is required for any files you upload")
       return
    }
 
+   const file = uploadFile.value
+   uploadFile.value = null
    etdRepo.fileChange = true
    let formData = new FormData()
 
@@ -196,16 +196,12 @@ const doRename = ( () => {
    }
 })
 
-const deleteFileClicked = ( (name) => {
-   confirm.require({
-      message: `Delete file ${name}?`,
-      header: 'Confirm Delete',
-      icon: 'pi pi-question-circle',
-      rejectClass: 'p-button-secondary',
-      accept: (  ) => {
-         etdRepo.removeFile(name)
-      },
-   })
+const deleteFileClicked = ( async (name) => {
+   const msg = `Delete file ${name}?`
+   const resp = await useConfirm("Confirm Delete", msg, "Delete")
+   if (resp) {
+       etdRepo.removeFile(name)
+   } 
 })
 </script>
 
